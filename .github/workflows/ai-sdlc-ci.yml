@@ -1,0 +1,37 @@
+# Required check for AI-SDLC deliveries on this fork: build and verify the
+# modules AI-SDLC changes (rest-villains, rest-heroes) with Dev Services.
+name: ai-sdlc-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-sdlc-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: maven
+      - name: Build and verify rest-villains and rest-heroes
+        run: |
+          ./mvnw -B clean verify -pl rest-villains,rest-heroes \
+            -Dquarkus.http.host=0.0.0.0 \
+            -Dmaven.compiler.release=25 \
+            -Dquarkus.test.arg-line="--add-host host.docker.internal:host-gateway"
