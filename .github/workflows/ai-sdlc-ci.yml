@@ -33,5 +33,4 @@ jobs:
         run: |
           ./mvnw -B clean verify -pl rest-villains,rest-heroes \
             -Dquarkus.http.host=0.0.0.0 \
-            -Dmaven.compiler.release=25 \
-            -Dquarkus.test.arg-line="--add-host host.docker.internal:host-gateway"
+            -Dmaven.compiler.release=25
