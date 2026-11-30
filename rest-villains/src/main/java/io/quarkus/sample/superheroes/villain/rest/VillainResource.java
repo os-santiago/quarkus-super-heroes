@@ -4,6 +4,7 @@ import java.util.List;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.core.UriInfo;
@@ -45,8 +46,9 @@ public class VillainResource implements VillainsResource {
   @Override
   @RunOnVirtualThread
 	public List<Villain> getAllVillains(String nameFilter) {
-    var villains = (nameFilter != null)
-      ? this.service.findAllVillainsHavingName(nameFilter)
+    var normalizedFilter = normalizeNameFilter(nameFilter);
+    var villains = (normalizedFilter != null)
+      ? this.service.findAllVillainsHavingName(normalizedFilter)
       : this.service.findAllVillains();
 
 		Log.debugf("Total number of villains: %d", villains.size());
@@ -141,5 +143,15 @@ public class VillainResource implements VillainsResource {
 		Log.debugf("Villain with id %d deleted ", id);
 		return Response.noContent().build();
 	}
+
+  private String normalizeNameFilter(String nameFilter) {
+    if (nameFilter == null || nameFilter.isBlank()) {
+      return null;
+    }
+    if (nameFilter.length() > 256) {
+      throw new WebApplicationException("Name filter cannot exceed 256 characters", Status.BAD_REQUEST);
+    }
+    return nameFilter;
+  }
 
 }
