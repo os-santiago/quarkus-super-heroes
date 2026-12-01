@@ -5,6 +5,7 @@ import java.util.List;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.core.UriInfo;
 
@@ -45,8 +46,19 @@ public class VillainResource implements VillainsResource {
   @Override
   @RunOnVirtualThread
 	public List<Villain> getAllVillains(String nameFilter) {
-    var villains = (nameFilter != null)
-      ? this.service.findAllVillainsHavingName(nameFilter)
+    // Validate filter length
+    if (nameFilter != null && nameFilter.length() > 256) {
+      throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
+    }
+
+    // Normalize blank/whitespace filter to null (no filter)
+    String normalizedFilter = nameFilter;
+    if (normalizedFilter != null && normalizedFilter.isBlank()) {
+      normalizedFilter = null;
+    }
+
+    var villains = (normalizedFilter != null)
+      ? this.service.findAllVillainsHavingName(normalizedFilter)
       : this.service.findAllVillains();
 
 		Log.debugf("Total number of villains: %d", villains.size());
