@@ -1,0 +1,62 @@
+name: AI-SDLC improvement
+description: Request a small, testable improvement that AI-SDLC can deliver end to end.
+labels: ["ai-sdlc:shadow"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for one small change in one module, with a title such as
+        `rest-villains: bound the villain name filter`. The issue gets the
+        `ai-sdlc:shadow` label, which asks AI-SDLC to deliver it; it only starts
+        when the issue author is an account the installation authorized.
+
+        Admission reads the issue before any work starts (Definition of Ready):
+        - describe the change in at least a few sentences;
+        - write each acceptance criterion as a `- ` bullet with one observable outcome;
+        - keep approvals, deadlines and delivery steps (reviews, checks, deployment)
+          out of the issue: AI-SDLC enforces those itself;
+        - changes to security or data boundaries are routed to a person instead.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      description: The service the change belongs to.
+      options:
+        - rest-villains
+        - rest-heroes
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing today. Name the endpoint, class or behaviour involved.
+      placeholder: |
+        In `rest-villains`, the villain name filter on `GET /api/villains?name_filter=...`
+        accepts input of any length and treats a blank filter as a real filter.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: How the service should behave after the change. A short list works well.
+      placeholder: |
+        - A `name_filter` longer than 256 characters is refused with HTTP 400.
+        - A blank or whitespace-only `name_filter` behaves like no filter.
+        - Valid filters behave as today.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: |
+        One `- ` bullet per criterion. Each one must be checkable by a `@QuarkusTest`
+        (for example a RestAssured test) in the selected module.
+      placeholder: |
+        - A `@QuarkusTest` shows that a 257-character filter returns 400.
+        - A `@QuarkusTest` shows that a 256-character filter is accepted.
+        - A `@QuarkusTest` shows that a blank filter returns the same villains as no filter.
+    validations:
+      required: true
