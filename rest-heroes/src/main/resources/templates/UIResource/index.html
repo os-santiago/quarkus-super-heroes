@@ -7,6 +7,44 @@
     <link rel="stylesheet" type="text/css" href="css/patternfly.css">
     <link rel="stylesheet" type="text/css" href="css/patternfly-addons.css">
 
+    <!-- New Visual Enhancements CSS -->
+    <style>
+        /* Smooth transitions for all interactive elements */
+        .hero-row-enhanced {
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+        }
+
+        /* Hover effect for table rows */
+        .hero-row-enhanced:hover {
+            background-color: #f0f0f0 !important;
+            transform: scale(1.01);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Selected row highlight */
+        .hero-row-selected {
+            background-color: #e3f2fd !important;
+            border-left: 4px solid #2196F3;
+        }
+
+        /* Card animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pf-c-card {
+            animation: fadeInUp 0.5s ease-out;
+        }
+    </style>
+
     <script>
         $(document).ready(function() {
             let nameFilter = new URLSearchParams(window.location.search).get("name_filter");
@@ -27,6 +65,30 @@
             });
 
             $("#filterByNameBox").focus();
+
+            // New Visual Event: Row click for selection
+            attachRowClickEvents();
+        });
+
+        function attachRowClickEvents() {
+            $('.hero-row-enhanced').off('click').on('click', function(event) {
+                // Visual feedback on row selection
+                $('.hero-row-enhanced').removeClass('hero-row-selected');
+                $(this).addClass('hero-row-selected');
+
+                // Store selected hero ID
+                let heroId = $(this).data('hero-id');
+                console.log('Selected hero ID:', heroId);
+            });
+
+            // New Visual Event: Double-click to expand powers
+            $('.hero-row-enhanced').off('dblclick').on('dblclick', function(event) {
+                let heroId = $(this).data('hero-id');
+                let powersSection = $('#toggle_powers_' + heroId);
+                if (powersSection.length > 0) {
+                    togglePowersExpandCollapse(heroId);
+                }
+            });
         });
 
         function performSearch() {
@@ -113,7 +175,7 @@
 
             <tbody role="rowgroup">
             {#for hero in heroes}
-                <tr role="row">
+                <tr role="row" class="hero-row-enhanced" data-hero-id="{hero.id}">
                 <td role="cell" data-label="ID">{hero.id}</td>
                 <td role="cell" data-label="Name">{hero.name}</td>
                 <td role="cell" data-label="Picture" style="vertical-align: top;"><a href="{hero.picture}" target="_blank"><img src="{hero.picture}" alt="Picture for {hero.name}"/></a></td>
