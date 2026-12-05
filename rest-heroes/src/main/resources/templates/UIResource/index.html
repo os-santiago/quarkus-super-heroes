@@ -6,6 +6,91 @@
     <script src="js/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
     <link rel="stylesheet" type="text/css" href="css/patternfly.css">
     <link rel="stylesheet" type="text/css" href="css/patternfly-addons.css">
+    <style id="heroes-visual-enhancements">
+        /* Visual enhancements for improved UX */
+        body {
+            scroll-behavior: smooth;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .pf-c-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            animation: fadeInUp 0.6s ease-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .pf-c-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pf-c-table tbody tr {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pf-c-table tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.1) !important;
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .pf-c-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pf-c-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .pf-c-button:active {
+            transform: scale(0.95);
+        }
+
+        .pf-c-button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .pf-c-button.ripple::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .pf-c-search-input__text-input {
+            transition: all 0.3s ease;
+        }
+
+        .pf-c-search-input__text-input:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+            transform: scale(1.02);
+        }
+    </style>
 
     <script>
         $(document).ready(function() {
@@ -19,11 +104,24 @@
                performSearch();
             });
 
+            // Enhanced visual events
+            $("#filterBtn").on('click', function() {
+                $(this).addClass('ripple');
+                setTimeout(() => $(this).removeClass('ripple'), 600);
+            });
+
             $("#filterByNameBox").keypress(function(event) {
                if (event.keyCode == 13) {
                    event.preventDefault();
                    $("#filterBtn").click();
                }
+            });
+
+            // Add hover effects to table rows
+            $("#heroes-table tbody tr").on('mouseenter', function() {
+                $(this).attr('data-hover', 'true');
+            }).on('mouseleave', function() {
+                $(this).attr('data-hover', 'false');
             });
 
             $("#filterByNameBox").focus();
