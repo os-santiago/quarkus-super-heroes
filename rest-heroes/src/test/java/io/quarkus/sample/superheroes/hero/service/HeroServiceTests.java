@@ -111,6 +111,25 @@ class HeroServiceTests {
     verifyNoMoreInteractions(this.heroRepository);
   }
 
+  @Test
+  void countHeroes() {
+    when(this.heroRepository.count())
+      .thenReturn(Uni.createFrom().item(5L));
+
+    var count = this.heroService.countHeroes()
+      .subscribe().withSubscriber(UniAssertSubscriber.create())
+      .assertSubscribed()
+      .awaitItem(Duration.ofSeconds(5))
+      .getItem();
+
+    assertThat(count)
+      .isNotNull()
+      .isEqualTo(5L);
+
+    verify(this.heroRepository).count();
+    verifyNoMoreInteractions(this.heroRepository);
+  }
+
   @ParameterizedTest(name = DISPLAY_NAME_PLACEHOLDER + "[" + INDEX_PLACEHOLDER + "] (" + ARGUMENTS_WITH_NAMES_PLACEHOLDER + ")")
   @ValueSource(strings = { "name" })
   @NullSource

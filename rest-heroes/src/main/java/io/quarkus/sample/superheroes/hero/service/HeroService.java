@@ -44,6 +44,12 @@ public class HeroService {
     return this.heroRepository.listAll();
   }
 
+  @WithSpan("HeroService.countHeroes")
+  public Uni<Long> countHeroes() {
+    Log.debug("Counting all heroes");
+    return this.heroRepository.count();
+  }
+
   @WithSpan("HeroService.findAllHeroesHavingName")
   public Uni<List<Hero>> findAllHeroesHavingName(@SpanAttribute("arg.name") String name) {
     Log.debugf("Finding all heroes having name = %s", name);

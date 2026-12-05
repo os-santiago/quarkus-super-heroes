@@ -123,6 +123,73 @@ public class HeroResourceTests {
 	}
 
 	@Test
+	void shouldGetHeroesCount() {
+		when(this.heroService.countHeroes())
+			.thenReturn(Uni.createFrom().item(10L));
+
+		get("/api/heroes/count")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.body("count", is(10));
+
+		verify(this.heroService).countHeroes();
+		verifyNoMoreInteractions(this.heroService);
+	}
+
+	@Test
+	void shouldReflectCountChangesAfterCreatingHero() {
+		// Get initial count
+		when(this.heroService.countHeroes())
+			.thenReturn(Uni.createFrom().item(5L));
+
+		var initialCount = get("/api/heroes/count")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.extract().path("count");
+
+		// Create a new hero
+		var hero = new Hero();
+		hero.setName(DEFAULT_NAME);
+		hero.setOtherName(DEFAULT_OTHER_NAME);
+		hero.setPicture(DEFAULT_PICTURE);
+		hero.setPowers(DEFAULT_POWERS);
+		hero.setLevel(DEFAULT_LEVEL);
+
+		var createdHero = createDefaultHero();
+		
+		when(this.heroService.persistHero(argThat(h ->
+			h.getName().equals(DEFAULT_NAME) &&
+			h.getOtherName().equals(DEFAULT_OTHER_NAME) &&
+			h.getPicture().equals(DEFAULT_PICTURE) &&
+			h.getPowers().equals(DEFAULT_POWERS) &&
+			h.getLevel() == DEFAULT_LEVEL
+		))).thenReturn(Uni.createFrom().item(createdHero));
+
+		// Create hero through POST
+		given()
+			.when()
+				.body(hero)
+				.contentType(JSON)
+				.accept(JSON)
+				.post("/api/heroes")
+			.then()
+				.statusCode(CREATED.getStatusCode());
+
+		// Mock updated count after hero creation
+		when(this.heroService.countHeroes())
+			.thenReturn(Uni.createFrom().item(6L));
+
+		var updatedCount = get("/api/heroes/count")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.extract().path("count");
+
+		assertThat(updatedCount).isEqualTo((Integer) initialCount + 1);
+	}
+
+	@Test
 	void shouldNotAddInvalidItem() {
 		var hero = new Hero();
 		hero.setName(null);
