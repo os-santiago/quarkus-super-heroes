@@ -13,6 +13,7 @@ import io.quarkus.logging.Log;
 
 import io.quarkus.sample.superheroes.hero.api.model.Hero;
 import io.quarkus.sample.superheroes.hero.api.model.HeroPatch;
+import io.quarkus.sample.superheroes.hero.api.model.HeroCount;
 import io.quarkus.sample.superheroes.hero.api.resources.HeroesResource;
 import io.quarkus.sample.superheroes.hero.mapping.HeroMapper;
 import io.quarkus.sample.superheroes.hero.service.HeroService;
@@ -53,6 +54,15 @@ public class HeroResource implements HeroesResource {
 		return heroes
 			.invoke(h -> Log.debugf("Total number of heroes: %d", h.size()))
 			.map(this.heroMapper::toApiModelList);
+	}
+
+	@Override
+	public Uni<HeroCount> getHeroesCount() {
+		return this.heroService.countHeroes()
+			.map(count -> {
+				Log.debugf("Total heroes count: %d", count);
+				return new HeroCount().count(count);
+			});
 	}
 
 	@Override

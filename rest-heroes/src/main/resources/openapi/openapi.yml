@@ -112,6 +112,23 @@ paths:
       responses:
         "204":
           description: Deletes all heroes
+  /api/heroes/count:
+    get:
+      tags:
+      - heroes
+      summary: Returns the total count of heroes
+      operationId: getHeroesCount
+      responses:
+        "200":
+          description: Gets the count of all heroes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroCount'
+              examples:
+                count:
+                  value:
+                    count: 951
   /api/heroes/hello:
     get:
       tags:
@@ -327,3 +344,12 @@ components:
           type: string
         powers:
           type: string
+    HeroCount:
+      description: Count of heroes
+      type: object
+      required:
+      - count
+      properties:
+        count:
+          format: int64
+          type: integer
