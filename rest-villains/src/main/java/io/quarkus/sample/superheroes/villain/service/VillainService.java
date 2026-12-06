@@ -71,6 +71,13 @@ public class VillainService {
 		return Villain.findRandom();
 	}
 
+	@Transactional(SUPPORTS)
+  @WithSpan("VillainService.findStrongestVillain")
+	public Optional<Villain> findStrongestVillain() {
+    Log.debug("Finding the strongest villain");
+		return Villain.findStrongest();
+	}
+
   @WithSpan("VillainService.persistVillain")
 	public Villain persistVillain(@SpanAttribute("arg.villain") @NotNull @Valid Villain villain) {
     Log.debugf("Persisting villain: %s", villain);

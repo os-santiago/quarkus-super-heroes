@@ -44,6 +44,12 @@ public class Villain extends PanacheEntity {
 		return Optional.empty();
 	}
 
+	public static Optional<Villain> findStrongest() {
+		return find("ORDER BY level DESC, id ASC")
+			.page(0, 1)
+			.firstResultOptional();
+	}
+
   public static List<Villain> listAllWhereNameLike(String name) {
     return (name != null) ?
            list("LOWER(name) LIKE CONCAT('%', ?1, '%')", name.toLowerCase()) :
