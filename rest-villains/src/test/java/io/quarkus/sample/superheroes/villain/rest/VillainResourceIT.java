@@ -428,6 +428,13 @@ class VillainResourceIT {
 			.then().statusCode(NOT_FOUND.getStatusCode());
 	}
 
+	@Test
+	@Order(DEFAULT_ORDER + 7)
+	void shouldGetStrongestVillainNotFoundAfterDeletingAll() {
+		get("/api/villains/strongest")
+			.then().statusCode(NOT_FOUND.getStatusCode());
+	}
+
   @Test
   @Order(DEFAULT_ORDER + 8)
   void shouldReplaceAllVillains() {
@@ -502,5 +509,111 @@ class VillainResourceIT {
 				.get("/q/openapi")
 			.then()
 				.statusCode(OK.getStatusCode());
+	}
+
+	@Test
+	@Order(DEFAULT_ORDER)
+	void shouldGetStrongestVillain() {
+		var villain = get("/api/villains/strongest")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.extract().as(Villain.class);
+
+		assertThat(villain)
+			.isNotNull()
+			.extracting("name", "level")
+			.containsExactly("Darth Vader", 5);
+	}
+
+	@Test
+	@Order(DEFAULT_ORDER + 10)
+	void shouldGetStrongestVillainAfterAddingStronger() {
+		var strongVillain = new Villain();
+		strongVillain.name = "Mega Villain";
+		strongVillain.otherName = "The Strongest";
+		strongVillain.picture = "mega.png";
+		strongVillain.powers = "Ultimate power";
+		strongVillain.level = 100;
+
+		String location = given()
+			.when()
+				.body(strongVillain)
+				.contentType(JSON)
+				.accept(JSON)
+				.post("/api/villains")
+			.then()
+				.statusCode(CREATED.getStatusCode())
+				.extract()
+				.header(HttpHeaders.LOCATION);
+
+		String[] segments = location.split("/");
+		String strongVillainId = segments[segments.length - 1];
+
+		var strongest = get("/api/villains/strongest")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.extract().as(Villain.class);
+
+		assertThat(strongest)
+			.isNotNull()
+			.extracting("name", "level")
+			.containsExactly("Mega Villain", 50);
+
+		delete("/api/villains/{id}", strongVillainId)
+			.then()
+				.statusCode(NO_CONTENT.getStatusCode());
+	}
+
+	@Test
+	@Order(DEFAULT_ORDER)
+	void shouldGetStrongestVillainWithTieBreaking() {
+		var villain1 = new Villain();
+		villain1.name = "Tie Villain 1";
+		villain1.otherName = "First";
+		villain1.picture = "tie1.png";
+		villain1.powers = "Power 1";
+		villain1.level = 99;
+
+		var villain2 = new Villain();
+		villain2.name = "Tie Villain 2";
+		villain2.otherName = "Second";
+		villain2.picture = "tie2.png";
+		villain2.powers = "Power 2";
+		villain2.level = 99;
+
+		String location1 = given().body(villain1).contentType(JSON).accept(JSON).post("/api/villains").then().statusCode(CREATED.getStatusCode()).extract().header(HttpHeaders.LOCATION);
+		String[] segments1 = location1.split("/");
+		String id1 = segments1[segments1.length - 1];
+
+		String location2 = given().body(villain2).contentType(JSON).accept(JSON).post("/api/villains").then().statusCode(CREATED.getStatusCode()).extract().header(HttpHeaders.LOCATION);
+		String[] segments2 = location2.split("/");
+		String id2 = segments2[segments2.length - 1];
+
+		var strongest = get("/api/villains/strongest")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.extract().as(Villain.class);
+
+		assertThat(strongest)
+			.isNotNull()
+			.extracting("name")
+			.isEqualTo("Tie Villain 1");
+
+		assertThat(Long.parseLong(strongest.id.toString()))
+			.isLessThan(Long.parseLong(id2));
+
+		delete("/api/villains/{id}", id1).then().statusCode(NO_CONTENT.getStatusCode());
+		delete("/api/villains/{id}", id2).then().statusCode(NO_CONTENT.getStatusCode());
+	}
+
+	@Test
+	@Order(1000)
+	void shouldGetNotFoundAfterDeletingAllVillains() {
+		get("/api/villains/strongest")
+			.then()
+				.statusCode(NOT_FOUND.getStatusCode());
 	}
 }

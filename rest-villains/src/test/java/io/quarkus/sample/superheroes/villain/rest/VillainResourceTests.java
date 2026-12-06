@@ -120,6 +120,41 @@ class VillainResourceTests {
 	}
 
 	@Test
+	void shouldGetStrongestVillainNotFound() {
+		when(this.villainService.findStrongestVillain())
+			.thenReturn(Optional.empty());
+
+		get("/api/villains/strongest")
+			.then().statusCode(NOT_FOUND.getStatusCode());
+
+		verify(this.villainService).findStrongestVillain();
+		verifyNoMoreInteractions(this.villainService);
+	}
+
+	@Test
+	void shouldGetStrongestVillainFound() {
+		when(this.villainService.findStrongestVillain())
+			.thenReturn(Optional.of(createDefaultVillian()));
+
+		var villain = get("/api/villains/strongest")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+        .extract().as(Villain.class);
+
+    var defaultVillain = new Villain();
+    defaultVillain.id = DEFAULT_ID;
+    defaultVillain.name = DEFAULT_NAME;
+    defaultVillain.otherName = DEFAULT_OTHER_NAME;
+    defaultVillain.picture = DEFAULT_PICTURE;
+    defaultVillain.powers = DEFAULT_POWERS;
+    defaultVillain.level = DEFAULT_LEVEL;
+
+		verify(this.villainService).findStrongestVillain();
+		verifyNoMoreInteractions(this.villainService);
+	}
+
+	@Test
 	void shouldNotAddInvalidItem() {
 		var villain = new Villain();
 		villain.name = null;
