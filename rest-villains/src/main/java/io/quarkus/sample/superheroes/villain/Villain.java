@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.panache.common.Sort;
 
 /**
  * JPA entity class for a Villain. Re-used in the API layer.
@@ -42,6 +43,12 @@ public class Villain extends PanacheEntity {
 		}
 
 		return Optional.empty();
+	}
+
+	public static Optional<Villain> findStrongest() {
+		return findAll(Sort.by("level", Sort.Direction.Descending)
+				.and("id", Sort.Direction.Ascending))
+			.firstResultOptional();
 	}
 
   public static List<Villain> listAllWhereNameLike(String name) {

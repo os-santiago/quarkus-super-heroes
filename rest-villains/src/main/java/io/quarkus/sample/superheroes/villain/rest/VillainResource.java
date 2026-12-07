@@ -45,6 +45,20 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+	public Response getStrongestVillain() {
+		return this.service.findStrongestVillain()
+			.map(v -> {
+				Log.debugf("Found strongest villain: %s", v);
+				return Response.ok(this.villainMapper.toApiModel(v)).build();
+			})
+			.orElseGet(() -> {
+				Log.debug("No strongest villain found");
+				return Response.status(Status.NOT_FOUND).build();
+			});
+	}
+
+  @Override
+  @RunOnVirtualThread
 	public List<Villain> getAllVillains(String nameFilter) {
     // Validate filter length
     if (nameFilter != null && nameFilter.length() > 256) {
