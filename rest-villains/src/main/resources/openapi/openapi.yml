@@ -152,6 +152,31 @@ paths:
                     powers: "Uses light sabre, dark side of the force"
         "404":
           description: No villain found
+  /api/villains/strongest:
+    get:
+      tags:
+      - villains
+      summary: Returns the villain with the highest level
+      description: Returns the villain with the highest level. When multiple villains share the highest level, returns the one with the lowest id.
+      operationId: getStrongestVillain
+      x-return-type: jakarta.ws.rs.core.Response
+      responses:
+        "200":
+          description: Gets the strongest villain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Villain'
+              examples:
+                villain:
+                  value:
+                    id: 1
+                    name: Darth Vader
+                    level: 5
+                    picture: https://raw.githubusercontent.com/quarkusio/quarkus-super-heroes/characterdata/images/anakin-skywalker--8429855148488965479.jpg
+                    powers: "Uses light sabre, dark side of the force"
+        "404":
+          description: No villains found in the database
   /api/villains/{id}:
     get:
       tags:

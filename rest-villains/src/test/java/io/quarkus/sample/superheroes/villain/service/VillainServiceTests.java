@@ -239,6 +239,40 @@ class VillainServiceTests {
 	}
 
 	@Test
+	void findStrongestVillainFound() {
+		PanacheMock.mock(Villain.class);
+		when(Villain.findStrongest())
+			.thenReturn(Optional.of(createDefaultVillian()));
+
+		assertThat(this.villainService.findStrongestVillain())
+			.isNotNull()
+			.isPresent()
+			.get()
+			.extracting(
+				"id",
+				"name",
+				"level"
+			)
+			.containsExactly(DEFAULT_ID, DEFAULT_NAME, DEFAULT_LEVEL);
+
+		PanacheMock.verify(Villain.class).findStrongest();
+		PanacheMock.verifyNoMoreInteractions(Villain.class);
+	}
+
+	@Test
+	void findStrongestVillainNoneFound() {
+		PanacheMock.mock(Villain.class);
+		when(Villain.findStrongest()).thenReturn(Optional.empty());
+
+		assertThat(this.villainService.findStrongestVillain())
+			.isNotNull()
+			.isEmpty();
+
+		PanacheMock.verify(Villain.class).findStrongest();
+		PanacheMock.verifyNoMoreInteractions(Villain.class);
+	}
+
+	@Test
 	void persistNullVillain() {
 		PanacheMock.mock(Villain.class);
 		var cve = catchThrowableOfType(ConstraintViolationException.class, () -> this.villainService.persistVillain(null));
