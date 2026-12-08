@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.UriInfo;
 import io.quarkus.logging.Log;
 
 import io.quarkus.sample.superheroes.villain.api.model.Villain;
+import io.quarkus.sample.superheroes.villain.api.model.VillainCount;
 import io.quarkus.sample.superheroes.villain.api.model.VillainPatch;
 import io.quarkus.sample.superheroes.villain.api.resources.VillainsResource;
 import io.quarkus.sample.superheroes.villain.mapping.VillainMapper;
@@ -78,6 +79,16 @@ public class VillainResource implements VillainsResource {
 		Log.debugf("Total number of villains: %d", villains.size());
 
 		return this.villainMapper.toApiModelList(villains);
+	}
+
+  @Override
+  @RunOnVirtualThread
+	public VillainCount getVillainsCount() {
+		long count = this.service.countAllVillains();
+		Log.debugf("Total count of villains: %d", count);
+		VillainCount villainCount = new VillainCount();
+		villainCount.setCount(count);
+		return villainCount;
 	}
 
   @Override

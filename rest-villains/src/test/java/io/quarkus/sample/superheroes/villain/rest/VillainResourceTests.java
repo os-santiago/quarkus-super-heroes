@@ -120,6 +120,21 @@ class VillainResourceTests {
 	}
 
 	@Test
+	void shouldGetVillainsCount() {
+		when(this.villainService.countAllVillains())
+			.thenReturn(5L);
+
+		get("/api/villains/count")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.body("count", is(5));
+
+		verify(this.villainService).countAllVillains();
+		verifyNoMoreInteractions(this.villainService);
+	}
+
+	@Test
 	void shouldNotAddInvalidItem() {
 		var villain = new Villain();
 		villain.name = null;
