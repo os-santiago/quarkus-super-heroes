@@ -52,9 +52,17 @@ public class Villain extends PanacheEntity {
 	}
 
   public static List<Villain> listAllWhereNameLike(String name) {
-    return (name != null) ?
-           list("LOWER(name) LIKE CONCAT('%', ?1, '%')", name.toLowerCase()) :
-           List.of();
+    if (name == null) {
+      return List.of();
+    }
+    
+    // Escape SQL wildcard characters: %, _, and the escape character itself (\)
+    String escapedName = name.toLowerCase()
+      .replace("\\", "\\\\")
+      .replace("%", "\\%")
+      .replace("_", "\\_");
+    
+    return list("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", escapedName);
   }
 
 	@Override
