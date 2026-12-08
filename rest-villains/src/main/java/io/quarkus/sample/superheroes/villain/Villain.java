@@ -51,6 +51,12 @@ public class Villain extends PanacheEntity {
 			.firstResultOptional();
 	}
 
+	public static Optional<Villain> findWeakest() {
+		return findAll(Sort.by("level", Sort.Direction.Ascending)
+				.and("id", Sort.Direction.Ascending))
+			.firstResultOptional();
+	}
+
   public static List<Villain> listAllWhereNameLike(String name) {
     if (name == null) {
       return List.of();

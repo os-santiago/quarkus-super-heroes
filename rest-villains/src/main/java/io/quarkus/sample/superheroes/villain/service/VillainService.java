@@ -79,6 +79,13 @@ public class VillainService {
 	}
 
 	@Transactional(SUPPORTS)
+  @WithSpan("VillainService.findWeakestVillain")
+	public Optional<Villain> findWeakestVillain() {
+    Log.debug("Finding the weakest villain");
+		return Villain.findWeakest();
+	}
+
+	@Transactional(SUPPORTS)
   @WithSpan("VillainService.countAllVillains")
 	public long countAllVillains() {
     Log.debug("Counting all villains");
