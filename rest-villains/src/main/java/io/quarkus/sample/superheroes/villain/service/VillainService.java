@@ -78,6 +78,13 @@ public class VillainService {
 		return Villain.findStrongest();
 	}
 
+	@Transactional(SUPPORTS)
+  @WithSpan("VillainService.countAllVillains")
+	public long countAllVillains() {
+    Log.debug("Counting all villains");
+		return Villain.count();
+	}
+
   @WithSpan("VillainService.persistVillain")
 	public Villain persistVillain(@SpanAttribute("arg.villain") @NotNull @Valid Villain villain) {
     Log.debugf("Persisting villain: %s", villain);

@@ -112,6 +112,23 @@ paths:
       responses:
         "204":
           description: Deletes all villains
+  /api/villains/count:
+    get:
+      tags:
+      - villains
+      summary: Returns the count of all villains
+      operationId: getVillainsCount
+      responses:
+        "200":
+          description: Gets count of all villains
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VillainCount'
+              examples:
+                count:
+                  value:
+                    count: 42
   /api/villains/hello:
     get:
       tags:
@@ -352,3 +369,9 @@ components:
           type: string
         powers:
           type: string
+    VillainCount:
+      type: object
+      properties:
+        count:
+          format: int64
+          type: integer
