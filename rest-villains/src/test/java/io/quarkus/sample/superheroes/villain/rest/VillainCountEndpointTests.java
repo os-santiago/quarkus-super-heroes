@@ -121,4 +121,65 @@ class VillainCountEndpointTests {
 				.body("count", isA(Number.class))
 				.body("count", greaterThan(0));
 	}
+
+	/**
+	 * Acceptance criterion 1 from issue #41:
+	 * GET /api/villains/count?name_filter=<text> equals the length of
+	 * GET /api/villains?name_filter=<text> for a filter that matches some villains.
+	 */
+	@Test
+	void shouldReturnCountMatchingFilteredGetAllVillains() {
+		// Use a filter that matches some villains ("Darth" should match "Darth Vader")
+		String filter = "Darth";
+		
+		// Get the filtered list from GET /api/villains?name_filter=Darth
+		List<?> filteredVillainsList = given()
+				.queryParam("name_filter", filter)
+			.when()
+				.get("/api/villains")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.extract().jsonPath().getList("$");
+		
+		// Verify we have at least one match
+		assertThat(filteredVillainsList)
+			.isNotNull()
+			.isNotEmpty();
+		
+		int filteredListSize = filteredVillainsList.size();
+		
+		// Get the count from GET /api/villains/count?name_filter=Darth
+		given()
+				.queryParam("name_filter", filter)
+			.when()
+				.get("/api/villains/count")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.body("count", is(filteredListSize));
+	}
+
+	/**
+	 * Acceptance criterion 2 from issue #41:
+	 * GET /api/villains/count?name_filter=%25 returns {"count": 0}
+	 * when no villain name contains %.
+	 *
+	 * Note: %25 is the URL-encoded form of %, which is escaped in the query.
+	 * Since % is a SQL wildcard, the filter logic should escape it and find
+	 * villains with literal % in their name.
+	 */
+	@Test
+	void shouldReturnZeroCountForPercentSignFilter() {
+		// Test with %25 (URL-encoded %) - should find villains with literal % in name
+		// Since no villain in import.sql has % in their name, count should be 0
+		given()
+				.queryParam("name_filter", "%")
+			.when()
+				.get("/api/villains/count")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.body("count", is(0));
+	}
 }
