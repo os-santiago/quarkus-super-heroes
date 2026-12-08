@@ -65,6 +65,20 @@ public class Villain extends PanacheEntity {
     return list("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", escapedName);
   }
 
+  public static long countWhereNameLike(String name) {
+    if (name == null) {
+      return 0;
+    }
+    
+    // Escape SQL wildcard characters: %, _, and the escape character itself (\)
+    String escapedName = name.toLowerCase()
+      .replace("\\", "\\\\")
+      .replace("%", "\\%")
+      .replace("_", "\\_");
+    
+    return count("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", escapedName);
+  }
+
 	@Override
 	/* prettier-ignore */
 	public String toString() {

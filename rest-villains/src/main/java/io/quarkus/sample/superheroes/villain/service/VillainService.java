@@ -85,6 +85,13 @@ public class VillainService {
 		return Villain.count();
 	}
 
+	@Transactional(SUPPORTS)
+  @WithSpan("VillainService.countAllVillainsHavingName")
+	public long countAllVillainsHavingName(@SpanAttribute("arg.name") String name) {
+    Log.debugf("Counting all villains having name = %s", name);
+		return Villain.countWhereNameLike(name);
+	}
+
   @WithSpan("VillainService.persistVillain")
 	public Villain persistVillain(@SpanAttribute("arg.villain") @NotNull @Valid Villain villain) {
     Log.debugf("Persisting villain: %s", villain);

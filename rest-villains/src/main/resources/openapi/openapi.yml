@@ -118,6 +118,13 @@ paths:
       - villains
       summary: Returns the count of all villains
       operationId: getVillainsCount
+      parameters:
+      - name: name_filter
+        in: query
+        description: An optional filter parameter to filter results by name
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           description: Gets count of all villains
