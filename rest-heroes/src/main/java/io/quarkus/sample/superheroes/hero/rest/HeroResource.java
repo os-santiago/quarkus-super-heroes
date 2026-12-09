@@ -46,6 +46,16 @@ public class HeroResource implements HeroesResource {
 	}
 
 	@Override
+	public Uni<Response> getStrongestHero() {
+		return this.heroService.findStrongestHero()
+			.onItem().ifNotNull().transform(h -> {
+				Log.debugf("Found strongest hero: %s", h);
+				return Response.ok(this.heroMapper.toApiModel(h)).build();
+			})
+			.replaceIfNullWith(() -> Response.status(Status.NOT_FOUND).build());
+	}
+
+	@Override
 	public Uni<List<Hero>> getAllHeroes(String nameFilter) {
 		var heroes = (nameFilter != null)
 			? this.heroService.findAllHeroesHavingName(nameFilter)

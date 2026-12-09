@@ -68,6 +68,12 @@ public class HeroService {
     return this.heroRepository.findRandom();
   }
 
+  @WithSpan("HeroService.findStrongestHero")
+  public Uni<Hero> findStrongestHero() {
+    Log.debug("Finding the strongest hero");
+    return this.heroRepository.findStrongest();
+  }
+
   @WithSpan("HeroService.persistHero")
   @WithTransaction
   public Uni<Hero> persistHero(@SpanAttribute("arg.hero") @NotNull @Valid Hero hero) {

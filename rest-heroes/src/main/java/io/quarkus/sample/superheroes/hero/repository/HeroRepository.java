@@ -25,6 +25,10 @@ public class HeroRepository implements PanacheRepository<Hero> {
 			.onItem().ifNotNull().transformToUni(randomHero -> findAll().page(randomHero, 1).firstResult());
 	}
 
+	public Uni<Hero> findStrongest() {
+		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Descending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).firstResult();
+	}
+
   public Uni<List<Hero>> listAllWhereNameLike(String name) {
     return (name != null) ?
            list("LOWER(name) LIKE CONCAT('%', ?1, '%')", name.toLowerCase()) :
