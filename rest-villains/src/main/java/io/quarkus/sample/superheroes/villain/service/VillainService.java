@@ -99,6 +99,16 @@ public class VillainService {
 		return Villain.countWhereNameLike(name);
 	}
 
+  @Transactional(SUPPORTS)
+  @WithSpan("VillainService.countVillainsWithMinLevel")
+  public long countVillainsWithMinLevel(String name, @SpanAttribute("arg.minLevel") int minLevel) {
+    Log.debugf("Counting villains with level >= %d and name = %s", minLevel, name);
+    if (name == null) {
+      return Villain.count("level >= ?1", minLevel);
+    }
+    return Villain.listAllWhereNameLike(name).stream().filter(v -> v.level != null && v.level >= minLevel).count();
+  }
+
   @WithSpan("VillainService.persistVillain")
 	public Villain persistVillain(@SpanAttribute("arg.villain") @NotNull @Valid Villain villain) {
     Log.debugf("Persisting villain: %s", villain);

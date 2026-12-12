@@ -125,6 +125,13 @@ paths:
         required: false
         schema:
           type: string
+      - name: min_level
+        in: query
+        description: An optional minimum level; only villains with level greater than or equal to it are counted. Must not be negative.
+        required: false
+        schema:
+          type: integer
+          format: int32
       responses:
         "200":
           description: Gets count of all villains
