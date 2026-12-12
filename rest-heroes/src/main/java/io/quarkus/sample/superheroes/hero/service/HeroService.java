@@ -50,6 +50,12 @@ public class HeroService {
     return this.heroRepository.count();
   }
 
+  @WithSpan("HeroService.countHeroesWithMinLevel")
+  public Uni<Long> countHeroesWithMinLevel(@SpanAttribute("arg.minLevel") int minLevel) {
+    Log.debugf("Counting heroes with level >= %d", minLevel);
+    return this.heroRepository.count("level >= ?1", minLevel);
+  }
+
   @WithSpan("HeroService.findAllHeroesHavingName")
   public Uni<List<Hero>> findAllHeroesHavingName(@SpanAttribute("arg.name") String name) {
     Log.debugf("Finding all heroes having name = %s", (name == null) ? null : name.replaceAll("[\\r\\n]", "_"));

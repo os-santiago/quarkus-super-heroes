@@ -3,6 +3,7 @@ package io.quarkus.sample.superheroes.hero.rest;
 import java.util.List;
 
 import jakarta.validation.ConstraintViolationException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
@@ -12,8 +13,8 @@ import io.quarkus.hibernate.validator.runtime.jaxrs.ResteasyReactiveViolationExc
 import io.quarkus.logging.Log;
 
 import io.quarkus.sample.superheroes.hero.api.model.Hero;
-import io.quarkus.sample.superheroes.hero.api.model.HeroPatch;
 import io.quarkus.sample.superheroes.hero.api.model.HeroCount;
+import io.quarkus.sample.superheroes.hero.api.model.HeroPatch;
 import io.quarkus.sample.superheroes.hero.api.resources.HeroesResource;
 import io.quarkus.sample.superheroes.hero.mapping.HeroMapper;
 import io.quarkus.sample.superheroes.hero.service.HeroService;
@@ -67,8 +68,12 @@ public class HeroResource implements HeroesResource {
 	}
 
 	@Override
-	public Uni<HeroCount> getHeroesCount() {
-		return this.heroService.countHeroes()
+	public Uni<HeroCount> getHeroesCount(Integer minLevel) {
+		if ((minLevel != null) && (minLevel < 0)) {
+			throw new WebApplicationException("min_level must not be negative", Status.BAD_REQUEST);
+		}
+		var counted = (minLevel != null) ? this.heroService.countHeroesWithMinLevel(minLevel) : this.heroService.countHeroes();
+		return counted
 			.map(count -> {
 				Log.debugf("Total heroes count: %d", count);
 				return new HeroCount().count(count);
