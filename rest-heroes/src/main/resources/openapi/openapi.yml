@@ -24,6 +24,7 @@ paths:
         required: false
         schema:
           type: string
+          maxLength: 256
       responses:
         "200":
           description: Gets all heroes

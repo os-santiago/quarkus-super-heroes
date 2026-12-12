@@ -68,6 +68,9 @@ public class HeroResource implements HeroesResource {
 
 	@Override
 	public Uni<List<Hero>> getAllHeroes(String nameFilter) {
+		if ((nameFilter != null) && (nameFilter.length() > 256)) {
+			throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
+		}
 		var heroes = (nameFilter != null)
 			? this.heroService.findAllHeroesHavingName(nameFilter)
 			: this.heroService.findAllHeroes().replaceIfNullWith(List::of);
