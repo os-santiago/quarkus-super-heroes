@@ -38,4 +38,14 @@ public class HeroRepository implements PanacheRepository<Hero> {
            list("LOWER(name) LIKE CONCAT('%', ?1, '%')", name.toLowerCase()) :
            Uni.createFrom().item(List::of);
   }
+
+  public Uni<List<Hero>> listAllPaged(int page, int size) {
+    return findAll(io.quarkus.panache.common.Sort.by("id")).page(page, size).list();
+  }
+
+  public Uni<List<Hero>> listAllWhereNameLikePaged(String name, int page, int size) {
+    return (name != null) ?
+           find("LOWER(name) LIKE CONCAT('%', ?1, '%')", io.quarkus.panache.common.Sort.by("id"), name.toLowerCase()).page(page, size).list() :
+           Uni.createFrom().item(List::of);
+  }
 }

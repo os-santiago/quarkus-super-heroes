@@ -25,6 +25,24 @@ paths:
         schema:
           type: string
           maxLength: 256
+      - name: page
+        in: query
+        description: An optional zero-based page index, used together with size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        description: An optional page size; when absent all matching heroes are returned
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
       responses:
         "200":
           description: Gets all heroes
