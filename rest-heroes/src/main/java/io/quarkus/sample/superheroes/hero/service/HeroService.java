@@ -52,7 +52,7 @@ public class HeroService {
 
   @WithSpan("HeroService.findAllHeroesHavingName")
   public Uni<List<Hero>> findAllHeroesHavingName(@SpanAttribute("arg.name") String name) {
-    Log.debugf("Finding all heroes having name = %s", name);
+    Log.debugf("Finding all heroes having name = %s", (name == null) ? null : name.replaceAll("[\\r\\n]", "_"));
     return this.heroRepository.listAllWhereNameLike(name);
   }
 
