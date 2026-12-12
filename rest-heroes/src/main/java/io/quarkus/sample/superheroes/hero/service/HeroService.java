@@ -80,6 +80,12 @@ public class HeroService {
     return this.heroRepository.findStrongest();
   }
 
+  @WithSpan("HeroService.findWeakestHero")
+  public Uni<Hero> findWeakestHero() {
+    Log.debug("Finding the weakest hero");
+    return this.heroRepository.findWeakest();
+  }
+
   @WithSpan("HeroService.persistHero")
   @WithTransaction
   public Uni<Hero> persistHero(@SpanAttribute("arg.hero") @NotNull @Valid Hero hero) {
