@@ -97,7 +97,7 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
-	public VillainCount getVillainsCount(String nameFilter) {
+	public VillainCount getVillainsCount(String nameFilter, Integer minLevel) {
     // Validate filter length
     if (nameFilter != null && nameFilter.length() > 256) {
       throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
@@ -109,9 +109,15 @@ public class VillainResource implements VillainsResource {
       normalizedFilter = null;
     }
 
-    long count = (normalizedFilter != null)
-      ? this.service.countAllVillainsHavingName(normalizedFilter)
-      : this.service.countAllVillains();
+    if (minLevel != null && minLevel < 0) {
+      throw new WebApplicationException("min_level must not be negative", Status.BAD_REQUEST);
+    }
+
+    long count = (minLevel != null)
+      ? this.service.countVillainsWithMinLevel(normalizedFilter, minLevel)
+      : (normalizedFilter != null)
+        ? this.service.countAllVillainsHavingName(normalizedFilter)
+        : this.service.countAllVillains();
     Log.debugf("Count of villains: %d", count);
     VillainCount villainCount = new VillainCount();
 		villainCount.setCount(count);
