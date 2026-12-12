@@ -193,6 +193,22 @@ paths:
                 $ref: '#/components/schemas/Hero'
         "404":
           description: No hero found
+  /api/heroes/weakest:
+    get:
+      tags:
+      - heroes
+      summary: Returns the weakest hero
+      operationId: getWeakestHero
+      x-return-type: jakarta.ws.rs.core.Response
+      responses:
+        "200":
+          description: Gets the weakest hero
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hero'
+        "404":
+          description: No hero found
   /api/heroes/{id}:
     get:
       tags:
