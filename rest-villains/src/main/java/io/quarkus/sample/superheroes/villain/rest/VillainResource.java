@@ -14,6 +14,7 @@ import io.quarkus.logging.Log;
 import io.quarkus.sample.superheroes.villain.api.model.Villain;
 import io.quarkus.sample.superheroes.villain.api.model.VillainCount;
 import io.quarkus.sample.superheroes.villain.api.model.VillainPatch;
+import io.quarkus.sample.superheroes.villain.api.model.VillainStats;
 import io.quarkus.sample.superheroes.villain.api.resources.VillainsResource;
 import io.quarkus.sample.superheroes.villain.mapping.VillainMapper;
 import io.quarkus.sample.superheroes.villain.service.VillainService;
@@ -123,6 +124,28 @@ public class VillainResource implements VillainsResource {
 		villainCount.setCount(count);
 		return villainCount;
 	}
+
+  @Override
+  @RunOnVirtualThread
+  public VillainStats getVillainsStats() {
+    var stats = new VillainStats();
+    long count = this.service.countAllVillains();
+    stats.setCount(count);
+
+    if (count == 0) {
+      stats.setMinLevel(0);
+      stats.setMaxLevel(0);
+      stats.setAverageLevel(0.0);
+    }
+    else {
+      stats.setMinLevel(this.service.findWeakestVillain().map(v -> v.level).orElse(0));
+      stats.setMaxLevel(this.service.findStrongestVillain().map(v -> v.level).orElse(0));
+      stats.setAverageLevel(this.service.averageVillainLevel());
+    }
+
+    Log.debugf("Villains stats: %s", stats);
+    return stats;
+  }
 
   @Override
   @RunOnVirtualThread
