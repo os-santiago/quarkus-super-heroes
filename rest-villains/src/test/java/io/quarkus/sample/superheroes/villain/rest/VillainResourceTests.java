@@ -135,6 +135,45 @@ class VillainResourceTests {
 	}
 
 	@Test
+	void shouldGetVillainsStats() {
+		var weakest = new Villain();
+		weakest.level = 2;
+		var strongest = new Villain();
+		strongest.level = 8;
+
+		when(this.villainService.countAllVillains()).thenReturn(3L);
+		when(this.villainService.findWeakestVillain()).thenReturn(java.util.Optional.of(weakest));
+		when(this.villainService.findStrongestVillain()).thenReturn(java.util.Optional.of(strongest));
+		when(this.villainService.averageVillainLevel()).thenReturn(5.5);
+
+		get("/api/villains/stats")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.body("count", is(3))
+				.body("minLevel", is(2))
+				.body("maxLevel", is(8))
+				.body("averageLevel", is(5.5f));
+	}
+
+	@Test
+	void shouldGetVillainsStatsWhenNoVillains() {
+		when(this.villainService.countAllVillains()).thenReturn(0L);
+
+		get("/api/villains/stats")
+			.then()
+				.statusCode(OK.getStatusCode())
+				.contentType(JSON)
+				.body("count", is(0))
+				.body("minLevel", is(0))
+				.body("maxLevel", is(0))
+				.body("averageLevel", is(0.0f));
+
+		verify(this.villainService).countAllVillains();
+		verifyNoMoreInteractions(this.villainService);
+	}
+
+	@Test
 	void shouldNotAddInvalidItem() {
 		var villain = new Villain();
 		villain.name = null;

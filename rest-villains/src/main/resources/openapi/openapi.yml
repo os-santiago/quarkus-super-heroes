@@ -143,6 +143,26 @@ paths:
                 count:
                   value:
                     count: 42
+  /api/villains/stats:
+    get:
+      tags:
+      - villains
+      summary: Returns level statistics for all villains
+      operationId: getVillainsStats
+      responses:
+        "200":
+          description: Gets level statistics for all villains. All values are 0 when there are no villains.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VillainStats'
+              examples:
+                stats:
+                  value:
+                    count: 3
+                    minLevel: 2
+                    maxLevel: 8
+                    averageLevel: 5.5
   /api/villains/hello:
     get:
       tags:
@@ -408,6 +428,21 @@ components:
           type: string
         powers:
           type: string
+    VillainStats:
+      type: object
+      properties:
+        count:
+          format: int64
+          type: integer
+        minLevel:
+          format: int32
+          type: integer
+        maxLevel:
+          format: int32
+          type: integer
+        averageLevel:
+          format: double
+          type: number
     VillainCount:
       type: object
       properties:

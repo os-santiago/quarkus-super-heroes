@@ -93,6 +93,17 @@ public class VillainService {
 	}
 
 	@Transactional(SUPPORTS)
+	@WithSpan("VillainService.averageVillainLevel")
+	public double averageVillainLevel() {
+		Log.debug("Computing average villain level");
+		return Villain.<Villain>listAll().stream()
+			.filter(v -> v.level != null)
+			.mapToInt(v -> v.level)
+			.average()
+			.orElse(0);
+	}
+
+	@Transactional(SUPPORTS)
   @WithSpan("VillainService.countAllVillainsHavingName")
 	public long countAllVillainsHavingName(@SpanAttribute("arg.name") String name) {
     Log.debugf("Counting all villains having name = %s", LogSanitizer.sanitize(name));
