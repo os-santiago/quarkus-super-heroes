@@ -118,6 +118,14 @@ paths:
       - heroes
       summary: Returns the total count of heroes
       operationId: getHeroesCount
+      parameters:
+      - name: min_level
+        in: query
+        description: An optional minimum level; only heroes with level greater than or equal to it are counted. Must not be negative.
+        required: false
+        schema:
+          type: integer
+          format: int32
       responses:
         "200":
           description: Gets the count of all heroes
