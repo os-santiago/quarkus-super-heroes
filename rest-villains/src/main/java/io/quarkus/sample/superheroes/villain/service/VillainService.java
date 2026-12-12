@@ -52,7 +52,7 @@ public class VillainService {
   @Transactional(SUPPORTS)
   @WithSpan("VillainService.findAllVillainsHavingName")
   public List<Villain> findAllVillainsHavingName(@SpanAttribute("arg.name") String name) {
-    Log.debugf("Finding all villains having name = %s", name);
+    Log.debugf("Finding all villains having name = %s", LogSanitizer.sanitize(name));
     return Optional.ofNullable(Villain.listAllWhereNameLike(name))
       .orElseGet(List::of);
   }
@@ -95,14 +95,14 @@ public class VillainService {
 	@Transactional(SUPPORTS)
   @WithSpan("VillainService.countAllVillainsHavingName")
 	public long countAllVillainsHavingName(@SpanAttribute("arg.name") String name) {
-    Log.debugf("Counting all villains having name = %s", name);
+    Log.debugf("Counting all villains having name = %s", LogSanitizer.sanitize(name));
 		return Villain.countWhereNameLike(name);
 	}
 
   @Transactional(SUPPORTS)
   @WithSpan("VillainService.countVillainsWithMinLevel")
   public long countVillainsWithMinLevel(String name, @SpanAttribute("arg.minLevel") int minLevel) {
-    Log.debugf("Counting villains with level >= %d and name = %s", minLevel, name);
+    Log.debugf("Counting villains with level >= %d and name = %s", minLevel, LogSanitizer.sanitize(name));
     if (name == null) {
       return Villain.count("level >= ?1", minLevel);
     }
