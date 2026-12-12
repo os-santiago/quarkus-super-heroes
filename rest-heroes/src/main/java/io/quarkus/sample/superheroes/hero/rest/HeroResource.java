@@ -67,13 +67,24 @@ public class HeroResource implements HeroesResource {
 	}
 
 	@Override
-	public Uni<List<Hero>> getAllHeroes(String nameFilter) {
+	public Uni<List<Hero>> getAllHeroes(String nameFilter, Integer page, Integer size) {
 		if ((nameFilter != null) && (nameFilter.length() > 256)) {
 			throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
 		}
-		var heroes = (nameFilter != null)
-			? this.heroService.findAllHeroesHavingName(nameFilter)
-			: this.heroService.findAllHeroes().replaceIfNullWith(List::of);
+		if ((page != null) && (page < 0)) {
+			throw new WebApplicationException("page must not be negative", Status.BAD_REQUEST);
+		}
+		if ((size != null) && ((size < 1) || (size > 100))) {
+			throw new WebApplicationException("size must be between 1 and 100", Status.BAD_REQUEST);
+		}
+		int pageIndex = (page != null) ? page : 0;
+		var heroes = (size != null)
+			? ((nameFilter != null)
+				? this.heroService.findAllHeroesHavingName(nameFilter, pageIndex, size)
+				: this.heroService.findAllHeroes(pageIndex, size)).replaceIfNullWith(List::of)
+			: ((nameFilter != null)
+				? this.heroService.findAllHeroesHavingName(nameFilter)
+				: this.heroService.findAllHeroes().replaceIfNullWith(List::of));
 
 		return heroes
 			.invoke(h -> Log.debugf("Total number of heroes: %d", h.size()))

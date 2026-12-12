@@ -44,6 +44,18 @@ public class HeroService {
     return this.heroRepository.listAll();
   }
 
+  @WithSpan("HeroService.findAllHeroesPaged")
+  public Uni<List<Hero>> findAllHeroes(@SpanAttribute("arg.page") int page, @SpanAttribute("arg.size") int size) {
+    Log.debugf("Getting heroes page %d with size %d", page, size);
+    return this.heroRepository.listAllPaged(page, size);
+  }
+
+  @WithSpan("HeroService.findAllHeroesHavingNamePaged")
+  public Uni<List<Hero>> findAllHeroesHavingName(@SpanAttribute("arg.name") String name, @SpanAttribute("arg.page") int page, @SpanAttribute("arg.size") int size) {
+    Log.debugf("Finding heroes having name = %s, page %d, size %d", (name == null) ? null : name.replaceAll("[\\r\\n]", "_"), page, size);
+    return this.heroRepository.listAllWhereNameLikePaged(name, page, size);
+  }
+
   @WithSpan("HeroService.countHeroes")
   public Uni<Long> countHeroes() {
     Log.debug("Counting all heroes");
