@@ -33,9 +33,18 @@ public class HeroRepository implements PanacheRepository<Hero> {
 		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Ascending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).firstResult();
 	}
 
+  private static final String NAME_LIKE_QUERY = "LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'";
+
+  private static String escapeLike(String name) {
+    return name.toLowerCase()
+      .replace("\\", "\\\\")
+      .replace("%", "\\%")
+      .replace("_", "\\_");
+  }
+
   public Uni<List<Hero>> listAllWhereNameLike(String name) {
     return (name != null) ?
-           list("LOWER(name) LIKE CONCAT('%', ?1, '%')", name.toLowerCase()) :
+           list(NAME_LIKE_QUERY, escapeLike(name)) :
            Uni.createFrom().item(List::of);
   }
 
@@ -45,7 +54,7 @@ public class HeroRepository implements PanacheRepository<Hero> {
 
   public Uni<List<Hero>> listAllWhereNameLikePaged(String name, int page, int size) {
     return (name != null) ?
-           find("LOWER(name) LIKE CONCAT('%', ?1, '%')", io.quarkus.panache.common.Sort.by("id"), name.toLowerCase()).page(page, size).list() :
+           find(NAME_LIKE_QUERY, io.quarkus.panache.common.Sort.by("id"), escapeLike(name)).page(page, size).list() :
            Uni.createFrom().item(List::of);
   }
 }
