@@ -75,7 +75,7 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
-	public List<Villain> getAllVillains(String nameFilter) {
+	public List<Villain> getAllVillains(String nameFilter, Integer page, Integer size) {
     // Validate filter length
     if (nameFilter != null && nameFilter.length() > 256) {
       throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
@@ -87,9 +87,18 @@ public class VillainResource implements VillainsResource {
       normalizedFilter = null;
     }
 
-    var villains = (normalizedFilter != null)
-      ? this.service.findAllVillainsHavingName(normalizedFilter)
-      : this.service.findAllVillains();
+    if (page != null && page < 0) {
+      throw new WebApplicationException("page must not be negative", Status.BAD_REQUEST);
+    }
+    if (size != null && (size < 1 || size > 100)) {
+      throw new WebApplicationException("size must be between 1 and 100", Status.BAD_REQUEST);
+    }
+
+    var villains = (size != null)
+      ? this.service.findVillainsPage(normalizedFilter, (page != null) ? page : 0, size)
+      : (normalizedFilter != null)
+        ? this.service.findAllVillainsHavingName(normalizedFilter)
+        : this.service.findAllVillains();
 
 		Log.debugf("Total number of villains: %d", villains.size());
 

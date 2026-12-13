@@ -34,6 +34,23 @@ public class Villain extends PanacheEntity {
 	@Column(columnDefinition = "TEXT")
 	public String powers;
 
+	/** Returns one zero-based page ordered by id; a null name means no filter. */
+	public static List<Villain> listPageWhereNameLike(String name, int page, int size) {
+		var sort = Sort.by("id", Sort.Direction.Ascending);
+		if (name == null) {
+			return findAll(sort).page(page, size).list();
+		}
+
+		String escapedName = name.toLowerCase()
+			.replace("\\", "\\\\")
+			.replace("%", "\\%")
+			.replace("_", "\\_");
+
+		return find("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", sort, escapedName)
+			.page(page, size)
+			.list();
+	}
+
 	public static Optional<Villain> findRandom() {
 		var countVillains = count();
 

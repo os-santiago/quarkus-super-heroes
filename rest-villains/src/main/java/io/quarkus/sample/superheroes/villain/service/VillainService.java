@@ -41,6 +41,14 @@ public class VillainService {
   @Inject
   VillainFullUpdateMapper villainFullUpdateMapper;
 
+  @Transactional(SUPPORTS)
+  @WithSpan("VillainService.findVillainsPage")
+  public List<Villain> findVillainsPage(@SpanAttribute("arg.name") String name, @SpanAttribute("arg.page") int page, @SpanAttribute("arg.size") int size) {
+    Log.debugf("Finding villains page = %d, size = %d", page, size);
+    return Optional.ofNullable(Villain.listPageWhereNameLike(name, page, size))
+      .orElseGet(List::of);
+  }
+
 	@Transactional(SUPPORTS)
   @WithSpan("VillainService.findAllVillains")
 	public List<Villain> findAllVillains() {
