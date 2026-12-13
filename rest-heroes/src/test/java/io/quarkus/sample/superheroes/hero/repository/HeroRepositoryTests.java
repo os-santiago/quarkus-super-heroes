@@ -125,4 +125,42 @@ class HeroRepositoryTests {
         )
     );
   }
+
+  @Test
+  void wildcardsAreMatchedLiterally(UniAsserter asserter) {
+    Hero plain = new Hero();
+    plain.setName(DEFAULT_NAME);
+    plain.setOtherName(DEFAULT_OTHER_NAME);
+    plain.setPicture(DEFAULT_PICTURE);
+    plain.setPowers(DEFAULT_POWERS);
+    plain.setLevel(DEFAULT_LEVEL);
+
+    Hero special = new Hero();
+    special.setName("Ab%c_d\\e");
+    special.setOtherName(DEFAULT_OTHER_NAME);
+    special.setPicture(DEFAULT_PICTURE);
+    special.setPowers(DEFAULT_POWERS);
+    special.setLevel(DEFAULT_LEVEL);
+
+    asserter.execute(this.heroRepository::deleteAll)
+      .execute(() -> this.heroRepository.persist(plain))
+      .execute(() -> this.heroRepository.persist(special))
+      .assertEquals(this.heroRepository::count, 2L);
+
+    for (String f : new String[] { "%", "_", "\\", "b%c", "c_d", "d\\e" }) {
+      asserter.assertThat(() -> this.heroRepository.listAllWhereNameLike(f),
+        heroes -> assertThat(heroes).hasSize(1).first().extracting(Hero::getName).isEqualTo("Ab%c_d\\e"));
+      asserter.assertThat(() -> this.heroRepository.listAllWhereNameLikePaged(f, 0, 10),
+        heroes -> assertThat(heroes).hasSize(1).first().extracting(Hero::getName).isEqualTo("Ab%c_d\\e"));
+    }
+
+    asserter.assertThat(() -> this.heroRepository.listAllWhereNameLike("CHOCO"),
+      heroes -> assertThat(heroes).hasSize(1).first().extracting(Hero::getName).isEqualTo(DEFAULT_NAME));
+    asserter.assertThat(() -> this.heroRepository.listAllWhereNameLikePaged("CHOCO", 0, 10),
+      heroes -> assertThat(heroes).hasSize(1).first().extracting(Hero::getName).isEqualTo(DEFAULT_NAME));
+    asserter.assertThat(() -> this.heroRepository.listAllWhereNameLike("a%d"),
+      heroes -> assertThat(heroes).isEmpty());
+    asserter.assertThat(() -> this.heroRepository.listAllWhereNameLikePaged("b_c", 0, 10),
+      heroes -> assertThat(heroes).isEmpty());
+  }
 }
