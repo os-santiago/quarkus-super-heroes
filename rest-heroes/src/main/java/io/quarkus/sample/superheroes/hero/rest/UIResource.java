@@ -7,7 +7,9 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response.Status;
 
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateInstance;
@@ -33,6 +35,10 @@ public class UIResource {
   @GET
   @Produces(MediaType.TEXT_HTML)
   public Uni<String> get(@QueryParam("name_filter") Optional<String> nameFilter) {
+    if (nameFilter.isPresent() && (nameFilter.get().length() > 256)) {
+      throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
+    }
+
     return nameFilter
       .map(this.heroService::findAllHeroesHavingName)
       .orElseGet(this.heroService::findAllHeroes)
