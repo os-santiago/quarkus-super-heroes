@@ -71,6 +71,18 @@ public class Villain extends PanacheEntity {
     return list("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", escapedName);
   }
 
+  public static List<Villain> listPage(String name, int page, int size) {
+    var sort = Sort.by("id", Sort.Direction.Ascending);
+    if (name == null) {
+      return findAll(sort).page(page, size).list();
+    }
+    String escapedName = name.toLowerCase()
+      .replace("\\", "\\\\")
+      .replace("%", "\\%")
+      .replace("_", "\\_");
+    return find("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", sort, escapedName).page(page, size).list();
+  }
+
   public static long countWhereNameLike(String name) {
     if (name == null) {
       return 0;
