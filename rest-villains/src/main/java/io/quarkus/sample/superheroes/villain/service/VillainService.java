@@ -94,6 +94,13 @@ public class VillainService {
 	}
 
 	@Transactional(SUPPORTS)
+  @WithSpan("VillainService.findTopVillains")
+	public List<Villain> findTopVillains(int limit) {
+    Log.debugf("Finding the top %d villains", limit);
+		return Optional.ofNullable(Villain.findTop(limit)).orElseGet(List::of);
+	}
+
+	@Transactional(SUPPORTS)
   @WithSpan("VillainService.countAllVillains")
 	public long countAllVillains() {
     Log.debug("Counting all villains");
