@@ -214,7 +214,7 @@
                 <tr role="row">
                 <td role="cell" data-label="ID">{hero.id}</td>
                 <td role="cell" data-label="Name">{hero.name}</td>
-                <td role="cell" data-label="Picture" style="vertical-align: top;"><a href="{hero.picture}" target="_blank"><img src="{hero.picture}" alt="Picture for {hero.name}"/></a></td>
+                <td role="cell" data-label="Picture" style="vertical-align: top;">{#if hero.picture && (hero.picture.startsWith('https://') || hero.picture.startsWith('http://'))}<a href="{hero.picture}" target="_blank" rel="noopener noreferrer"><img src="{hero.picture}" alt="Picture for {hero.name}"/></a>{/if}</td>
                 <td role="cell" data-label="Other Name">{hero.otherName}</td>
                 <td role="cell" data-label="Level">{hero.level}</td>
                 <td role="cell" data-label="Powers">

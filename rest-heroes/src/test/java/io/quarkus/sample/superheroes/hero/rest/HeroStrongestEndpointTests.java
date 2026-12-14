@@ -20,7 +20,7 @@ public class HeroStrongestEndpointTests {
 	private static String create(String name, int level) {
 		return given()
 			.contentType(JSON)
-			.body("{\"name\":\"" + name + "\",\"level\":" + level + ",\"picture\":\"tie.png\",\"powers\":\"tie power\"}")
+			.body("{\"name\":\"" + name + "\",\"level\":" + level + ",\"picture\":\"https://example.com/tie.png\",\"powers\":\"tie power\"}")
 			.post("/api/heroes")
 			.then().statusCode(201)
 			.extract().header("Location");

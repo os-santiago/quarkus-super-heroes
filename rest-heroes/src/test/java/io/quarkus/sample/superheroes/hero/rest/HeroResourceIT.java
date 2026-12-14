@@ -32,8 +32,8 @@ class HeroResourceIT {
 	private static final String UPDATED_NAME = DEFAULT_NAME + " (updated)";
 	private static final String DEFAULT_OTHER_NAME = "Super Chocolatine chocolate in";
 	private static final String UPDATED_OTHER_NAME = DEFAULT_OTHER_NAME + " (updated)";
-	private static final String DEFAULT_PICTURE = "super_chocolatine.png";
-	private static final String UPDATED_PICTURE = "super_chocolatine_updated.png";
+	private static final String DEFAULT_PICTURE = "https://example.com/super_chocolatine.png";
+	private static final String UPDATED_PICTURE = "https://example.com/super_chocolatine_updated.png";
 	private static final String DEFAULT_POWERS = "does not eat pain au chocolat";
 	private static final String UPDATED_POWERS = DEFAULT_POWERS + " (updated)";
 	private static final int DEFAULT_LEVEL = 42;
