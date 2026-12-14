@@ -48,6 +48,12 @@ public class HeroRepository implements PanacheRepository<Hero> {
            Uni.createFrom().item(List::of);
   }
 
+  public Uni<Long> countWhereNameLike(String name, Integer minLevel) {
+    return (minLevel != null) ?
+           count(NAME_LIKE_QUERY + " AND level >= ?2", escapeLike(name), minLevel) :
+           count(NAME_LIKE_QUERY, escapeLike(name));
+  }
+
   public Uni<List<Hero>> listAllPaged(int page, int size) {
     return findAll(io.quarkus.panache.common.Sort.by("id")).page(page, size).list();
   }

@@ -138,6 +138,13 @@ paths:
       summary: Returns the total count of heroes
       operationId: getHeroesCount
       parameters:
+      - name: name_filter
+        in: query
+        description: An optional filter parameter to count only heroes whose name contains it (case-insensitive). A blank value is ignored.
+        required: false
+        schema:
+          type: string
+          maxLength: 256
       - name: min_level
         in: query
         description: An optional minimum level; only heroes with level greater than or equal to it are counted. Must not be negative.
