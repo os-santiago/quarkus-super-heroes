@@ -54,6 +54,24 @@ public class HeroRepository implements PanacheRepository<Hero> {
            count(NAME_LIKE_QUERY, escapeLike(name));
   }
 
+  public Uni<Long> countByFilters(String name, Integer minLevel, Integer maxLevel) {
+    var query = new StringBuilder();
+    var params = new java.util.ArrayList<Object>();
+    if (name != null) {
+      query.append(NAME_LIKE_QUERY);
+      params.add(escapeLike(name));
+    }
+    if (minLevel != null) {
+      params.add(minLevel);
+      query.append(query.isEmpty() ? "" : " AND ").append("level >= ?").append(params.size());
+    }
+    if (maxLevel != null) {
+      params.add(maxLevel);
+      query.append(query.isEmpty() ? "" : " AND ").append("level <= ?").append(params.size());
+    }
+    return count(query.toString(), params.toArray());
+  }
+
   public Uni<List<Hero>> listAllPaged(int page, int size) {
     return findAll(io.quarkus.panache.common.Sort.by("id")).page(page, size).list();
   }

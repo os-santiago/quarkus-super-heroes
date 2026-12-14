@@ -74,6 +74,12 @@ public class HeroService {
     return this.heroRepository.countWhereNameLike(name, minLevel);
   }
 
+  @WithSpan("HeroService.countHeroesByFilters")
+  public Uni<Long> countHeroesByFilters(@SpanAttribute("arg.name") String name, @SpanAttribute("arg.minLevel") Integer minLevel, @SpanAttribute("arg.maxLevel") Integer maxLevel) {
+    Log.debugf("Counting heroes having name = %s, minLevel = %s, maxLevel = %s", (name == null) ? null : name.replaceAll("[\\r\\n]", "_"), minLevel, maxLevel);
+    return this.heroRepository.countByFilters(name, minLevel, maxLevel);
+  }
+
   @WithSpan("HeroService.findAllHeroesHavingName")
   public Uni<List<Hero>> findAllHeroesHavingName(@SpanAttribute("arg.name") String name) {
     Log.debugf("Finding all heroes having name = %s", (name == null) ? null : name.replaceAll("[\\r\\n]", "_"));
