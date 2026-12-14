@@ -57,6 +57,11 @@ public class Villain extends PanacheEntity {
 			.firstResultOptional();
 	}
 
+  public static List<Villain> findTop(int limit) {
+    return findAll(Sort.by("level", Sort.Direction.Descending).and("id", Sort.Direction.Ascending))
+      .page(0, limit).list();
+  }
+
   public static List<Villain> listAllWhereNameLike(String name) {
     if (name == null) {
       return List.of();

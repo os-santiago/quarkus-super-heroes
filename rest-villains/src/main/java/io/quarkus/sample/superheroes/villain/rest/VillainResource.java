@@ -75,6 +75,16 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+	public List<Villain> getTopVillains(Integer limit) {
+    int effectiveLimit = (limit == null) ? 5 : limit;
+    if (effectiveLimit < 1 || effectiveLimit > 50) {
+      throw new WebApplicationException("limit must be between 1 and 50", Status.BAD_REQUEST);
+    }
+    return this.villainMapper.toApiModelList(this.service.findTopVillains(effectiveLimit));
+	}
+
+  @Override
+  @RunOnVirtualThread
 	public List<Villain> getAllVillains(String nameFilter, Integer page, Integer size) {
     if (page != null && page < 0) {
       throw new WebApplicationException("page must not be negative", Status.BAD_REQUEST);
