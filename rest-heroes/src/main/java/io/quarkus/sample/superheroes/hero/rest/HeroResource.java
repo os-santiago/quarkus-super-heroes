@@ -15,6 +15,7 @@ import io.quarkus.logging.Log;
 import io.quarkus.sample.superheroes.hero.api.model.Hero;
 import io.quarkus.sample.superheroes.hero.api.model.HeroCount;
 import io.quarkus.sample.superheroes.hero.api.model.HeroPatch;
+import io.quarkus.sample.superheroes.hero.api.model.HeroStats;
 import io.quarkus.sample.superheroes.hero.api.resources.HeroesResource;
 import io.quarkus.sample.superheroes.hero.mapping.HeroMapper;
 import io.quarkus.sample.superheroes.hero.service.HeroService;
@@ -101,6 +102,17 @@ public class HeroResource implements HeroesResource {
 			.map(count -> {
 				Log.debugf("Total heroes count: %d", count);
 				return new HeroCount().count(count);
+			});
+	}
+
+	@Override
+	public Uni<HeroStats> getHeroesStats() {
+		return this.heroService.findAllHeroes()
+			.replaceIfNullWith(List::of)
+			.map(heroes -> {
+				var levels = heroes.stream().mapToInt(h -> (h.getLevel() != null) ? h.getLevel() : 0).summaryStatistics();
+				var empty = levels.getCount() == 0;
+				return new HeroStats().count(levels.getCount()).minLevel(empty ? 0 : levels.getMin()).maxLevel(empty ? 0 : levels.getMax()).averageLevel(empty ? 0.0 : levels.getAverage());
 			});
 	}
 

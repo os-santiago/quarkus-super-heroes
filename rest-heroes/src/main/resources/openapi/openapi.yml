@@ -156,6 +156,26 @@ paths:
                 count:
                   value:
                     count: 951
+  /api/heroes/stats:
+    get:
+      tags:
+      - heroes
+      summary: Returns level statistics for all heroes
+      operationId: getHeroesStats
+      responses:
+        "200":
+          description: Gets level statistics for all heroes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeroStats'
+              examples:
+                stats:
+                  value:
+                    count: 3
+                    minLevel: 2
+                    maxLevel: 8
+                    averageLevel: 5.5
   /api/heroes/hello:
     get:
       tags:
@@ -403,6 +423,22 @@ components:
           type: string
         powers:
           type: string
+    HeroStats:
+      description: Level statistics of heroes
+      type: object
+      properties:
+        count:
+          format: int64
+          type: integer
+        minLevel:
+          format: int32
+          type: integer
+        maxLevel:
+          format: int32
+          type: integer
+        averageLevel:
+          format: double
+          type: number
     HeroCount:
       description: Count of heroes
       type: object
