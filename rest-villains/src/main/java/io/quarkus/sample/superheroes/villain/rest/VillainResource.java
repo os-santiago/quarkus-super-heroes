@@ -75,7 +75,21 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
-	public List<Villain> getAllVillains(String nameFilter) {
+	public List<Villain> getAllVillains(String nameFilter, Integer page, Integer size) {
+    if (page != null && page < 0) {
+      throw new WebApplicationException("page must not be negative", Status.BAD_REQUEST);
+    }
+    if (size != null && (size < 1 || size > 100)) {
+      throw new WebApplicationException("size must be between 1 and 100", Status.BAD_REQUEST);
+    }
+    if (size != null) {
+      if (nameFilter != null && nameFilter.length() > 256) {
+        throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
+      }
+      String pageFilter = (nameFilter == null || nameFilter.isBlank()) ? null : nameFilter;
+      return this.villainMapper.toApiModelList(this.service.findVillainsPage(pageFilter, page == null ? 0 : page, size));
+    }
+
     // Validate filter length
     if (nameFilter != null && nameFilter.length() > 256) {
       throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);

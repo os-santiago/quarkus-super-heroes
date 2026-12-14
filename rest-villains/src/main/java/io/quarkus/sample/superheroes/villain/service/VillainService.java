@@ -58,6 +58,14 @@ public class VillainService {
   }
 
   @Transactional(SUPPORTS)
+  @WithSpan("VillainService.findVillainsPage")
+  public List<Villain> findVillainsPage(String name, int page, int size) {
+    Log.debugf("Finding villains page = %d, size = %d", page, size);
+    return Optional.ofNullable(Villain.listPage(name, page, size))
+      .orElseGet(List::of);
+  }
+
+  @Transactional(SUPPORTS)
   @WithSpan("VillainService.findVillainById")
   public Optional<Villain> findVillainById(@SpanAttribute("arg.id") Long id) {
     Log.debugf("Finding villain by id = %d", id);
