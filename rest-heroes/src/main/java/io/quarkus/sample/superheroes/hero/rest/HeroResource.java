@@ -93,14 +93,22 @@ public class HeroResource implements HeroesResource {
 	}
 
 	@Override
-	public Uni<HeroCount> getHeroesCount(String nameFilter, Integer minLevel) {
+	public Uni<HeroCount> getHeroesCount(String nameFilter, Integer minLevel, Integer maxLevel) {
 		if ((nameFilter != null) && (nameFilter.length() > 256)) {
 			throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);
 		}
 		if ((minLevel != null) && (minLevel < 0)) {
 			throw new WebApplicationException("min_level must not be negative", Status.BAD_REQUEST);
 		}
-		var counted = ((nameFilter != null) && !nameFilter.isBlank()) ? this.heroService.countHeroesHavingName(nameFilter, minLevel) : ((minLevel != null) ? this.heroService.countHeroesWithMinLevel(minLevel) : this.heroService.countHeroes());
+		if ((maxLevel != null) && (maxLevel < 0)) {
+			throw new WebApplicationException("max_level must not be negative", Status.BAD_REQUEST);
+		}
+		if ((maxLevel != null) && (minLevel != null) && (maxLevel < minLevel)) {
+			throw new WebApplicationException("max_level must not be lower than min_level", Status.BAD_REQUEST);
+		}
+		var counted = (maxLevel != null)
+			? this.heroService.countHeroesByFilters(((nameFilter != null) && !nameFilter.isBlank()) ? nameFilter : null, minLevel, maxLevel)
+			: (((nameFilter != null) && !nameFilter.isBlank()) ? this.heroService.countHeroesHavingName(nameFilter, minLevel) : ((minLevel != null) ? this.heroService.countHeroesWithMinLevel(minLevel) : this.heroService.countHeroes()));
 		return counted
 			.map(count -> {
 				Log.debugf("Total heroes count: %d", count);

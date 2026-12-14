@@ -152,6 +152,13 @@ paths:
         schema:
           type: integer
           format: int32
+      - name: max_level
+        in: query
+        description: An optional maximum level; only heroes with level less than or equal to it are counted. Must not be negative and must not be lower than min_level.
+        required: false
+        schema:
+          type: integer
+          format: int32
       responses:
         "200":
           description: Gets the count of all heroes
