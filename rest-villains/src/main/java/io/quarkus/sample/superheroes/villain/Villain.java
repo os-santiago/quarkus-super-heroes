@@ -34,6 +34,22 @@ public class Villain extends PanacheEntity {
 	@Column(columnDefinition = "TEXT")
 	public String powers;
 
+	/**
+	 * Whether the picture is an absolute http or https URL, and so safe to render as a link or image source.
+	 */
+	public boolean hasSafePicture() {
+		if ((this.picture == null) || this.picture.isBlank()) {
+			return false;
+		}
+		try {
+			var scheme = new java.net.URI(this.picture.trim()).getScheme();
+			return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+		}
+		catch (java.net.URISyntaxException e) {
+			return false;
+		}
+	}
+
 	public static Optional<Villain> findRandom() {
 		var countVillains = count();
 
