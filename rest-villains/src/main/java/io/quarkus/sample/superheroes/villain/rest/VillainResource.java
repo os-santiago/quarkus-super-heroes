@@ -188,6 +188,7 @@ public class VillainResource implements VillainsResource {
   @Override
   @RunOnVirtualThread
 	public Response createVillain(Villain villain) {
+    VillainPictureValidator.validate(villain == null ? null : villain.getPicture());
 		var v = this.service.persistVillain(this.villainMapper.toEntity(villain));
 		var uri = this.uriInfo.getAbsolutePathBuilder().path(Long.toString(v.id)).build();
 		Log.debugf("New villain created with URI %s", uri.toString());
@@ -197,6 +198,7 @@ public class VillainResource implements VillainsResource {
   @Override
   @RunOnVirtualThread
 	public Response fullyUpdateVillain(Long id, Villain villain) {
+    VillainPictureValidator.validate(villain == null ? null : villain.getPicture());
     var entity = this.villainMapper.toEntity(villain);
 
     if (entity.id == null) {
@@ -217,6 +219,7 @@ public class VillainResource implements VillainsResource {
   @Override
   @RunOnVirtualThread
   public Response replaceAllVillains(List<Villain> villains) {
+    VillainPictureValidator.validateAll(villains);
     this.service.replaceAllVillains(this.villainMapper.toEntityList(villains));
 		var uri = this.uriInfo.getAbsolutePathBuilder().build();
 		Log.debugf("New Villains created with URI %s", uri.toString());
@@ -226,6 +229,7 @@ public class VillainResource implements VillainsResource {
   @Override
   @RunOnVirtualThread
 	public Response partiallyUpdateVillain(Long id, VillainPatch villain) {
+    VillainPictureValidator.validate(villain == null ? null : villain.getPicture());
     var entity = this.villainMapper.toEntity(villain);
 
 		if (entity.id == null) {

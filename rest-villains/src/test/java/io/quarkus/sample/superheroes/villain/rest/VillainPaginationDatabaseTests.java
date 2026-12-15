@@ -54,7 +54,7 @@ class VillainPaginationDatabaseTests {
     v.name = name;
     v.otherName = "Other " + name;
     v.level = 10;
-    v.picture = "picture.png";
+    v.picture = "https://example.com/picture.png";
     v.powers = "some powers";
 
     var location = given()
