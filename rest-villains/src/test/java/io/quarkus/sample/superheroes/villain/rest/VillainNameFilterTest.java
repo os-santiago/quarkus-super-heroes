@@ -67,7 +67,7 @@ class VillainNameFilterTest {
     drTest.name = "Dr_Test";
     drTest.otherName = "Doctor Test";
     drTest.level = 50;
-    drTest.picture = "picture.png";
+    drTest.picture = "https://example.com/picture.png";
     drTest.powers = "some powers";
 
     var drTestId = given()
@@ -84,7 +84,7 @@ class VillainNameFilterTest {
     drxx.name = "Drxx";
     drxx.otherName = "Doctor XX";
     drxx.level = 60;
-    drxx.picture = "picture.png";
+    drxx.picture = "https://example.com/picture.png";
     drxx.powers = "some powers";
 
     var drxxId = given()

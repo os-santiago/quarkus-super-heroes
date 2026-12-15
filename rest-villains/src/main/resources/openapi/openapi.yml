@@ -451,6 +451,8 @@ components:
           type: integer
         picture:
           type: string
+          maxLength: 2048
+          pattern: '^https?://[^ ]+$'
         powers:
           type: string
     VillainPatch:
@@ -473,6 +475,8 @@ components:
           type: integer
         picture:
           type: string
+          maxLength: 2048
+          pattern: '^https?://[^ ]+$'
         powers:
           type: string
     VillainStats:

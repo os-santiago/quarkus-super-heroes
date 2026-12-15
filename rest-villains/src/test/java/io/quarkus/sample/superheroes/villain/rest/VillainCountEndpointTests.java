@@ -84,7 +84,7 @@ class VillainCountEndpointTests {
 		newVillain.setName("Test Villain For Count");
 		newVillain.setOtherName("TVFC");
 		newVillain.setLevel(35);
-		newVillain.setPicture("tvfc.png");
+		newVillain.setPicture("https://example.com/tvfc.png");
 		newVillain.setPowers("count test power");
 		
 		given()
