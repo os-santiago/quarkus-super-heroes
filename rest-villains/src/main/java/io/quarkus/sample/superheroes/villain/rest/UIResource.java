@@ -27,7 +27,7 @@ public class UIResource {
 
   @CheckedTemplate
   static class Templates {
-    static native TemplateInstance index(List<Villain> villains);
+    static native TemplateInstance index(List<Villain> villains, long villainCount);
   }
 
   @GET
@@ -47,6 +47,6 @@ public class UIResource {
       .map(this.service::findAllVillainsHavingName)
       .orElseGet(this.service::findAllVillains);
 
-    return Templates.index(villains);
+    return Templates.index(villains, this.service.countAllVillains());
   }
 }
