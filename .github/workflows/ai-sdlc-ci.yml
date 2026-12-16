@@ -19,6 +19,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Pull Dev Services/Testcontainers images from Google's public Docker Hub
+    # mirror so the build does not hit the anonymous Docker Hub pull limit
+    # (429 from auth.docker.io) on shared GitHub-hosted runner IPs.
+    env:
+      # Prefixes Docker Hub images that have no explicit registry
+      # (e.g. testcontainers/ryuk) with mirror.gcr.io/.
+      TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
+      # Quarkus' default PostgreSQL Dev Services image is the explicit
+      # docker.io/library/postgres:18, which the prefix above does not
+      # rewrite; point it at the same image on the mirror.
+      QUARKUS_DATASOURCE_DEVSERVICES_IMAGE_NAME: mirror.gcr.io/library/postgres:18
     steps:
       - uses: actions/checkout@v7.0.1
         with:
