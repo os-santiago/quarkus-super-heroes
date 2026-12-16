@@ -29,6 +29,10 @@ public class HeroRepository implements PanacheRepository<Hero> {
 		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Descending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).firstResult();
 	}
 
+	public Uni<List<Hero>> findTop(int limit) {
+		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Descending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).page(0, limit).list();
+	}
+
 	public Uni<Hero> findWeakest() {
 		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Ascending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).firstResult();
 	}
