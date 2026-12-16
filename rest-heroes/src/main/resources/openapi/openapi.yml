@@ -405,6 +405,7 @@ components:
           minLength: 3
           type: string
         otherName:
+          maxLength: 255
           type: string
         level:
           format: int32
@@ -429,6 +430,7 @@ components:
           minLength: 3
           type: string
         otherName:
+          maxLength: 255
           type: string
         level:
           format: int32
