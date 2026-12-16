@@ -68,6 +68,17 @@ public class HeroResource implements HeroesResource {
 	}
 
 	@Override
+	public Uni<List<Hero>> getTopHeroes(Integer limit) {
+		int effectiveLimit = (limit != null) ? limit : 5;
+		if (effectiveLimit < 1) {
+			throw new WebApplicationException("limit must be at least 1", Status.BAD_REQUEST);
+		}
+		return this.heroService.findTopHeroes(effectiveLimit)
+			.replaceIfNullWith(List::of)
+			.map(this.heroMapper::toApiModelList);
+	}
+
+	@Override
 	public Uni<List<Hero>> getAllHeroes(String nameFilter, Integer page, Integer size) {
 		if ((nameFilter != null) && (nameFilter.length() > 256)) {
 			throw new WebApplicationException("name_filter exceeds maximum length of 256 characters", Status.BAD_REQUEST);

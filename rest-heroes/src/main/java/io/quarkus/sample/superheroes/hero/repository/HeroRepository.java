@@ -33,6 +33,10 @@ public class HeroRepository implements PanacheRepository<Hero> {
 		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Ascending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).firstResult();
 	}
 
+	public Uni<List<Hero>> findTop(int limit) {
+		return findAll(io.quarkus.panache.common.Sort.by("level", io.quarkus.panache.common.Sort.Direction.Descending).and("id", io.quarkus.panache.common.Sort.Direction.Ascending)).page(0, limit).list();
+	}
+
   private static final String NAME_LIKE_QUERY = "LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'";
 
   private static String escapeLike(String name) {
