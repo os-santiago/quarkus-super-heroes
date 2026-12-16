@@ -444,6 +444,7 @@ components:
           type: string
         otherName:
           type: string
+          maxLength: 255
         level:
           format: int32
           minimum: 0
@@ -468,6 +469,7 @@ components:
           type: string
         otherName:
           type: string
+          maxLength: 255
         level:
           format: int32
           minimum: 0
