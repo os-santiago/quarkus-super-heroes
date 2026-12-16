@@ -135,6 +135,17 @@ public class VillainService {
     return Villain.listAllWhereNameLike(name).stream().filter(v -> v.level != null && v.level >= minLevel).count();
   }
 
+  @Transactional(SUPPORTS)
+  @WithSpan("VillainService.countVillainsInLevelRange")
+  public long countVillainsInLevelRange(String name, Integer minLevel, @SpanAttribute("arg.maxLevel") int maxLevel) {
+    final int min = (minLevel == null) ? 0 : minLevel;
+    Log.debugf("Counting villains with level between %d and %d and name = %s", min, maxLevel, LogSanitizer.sanitize(name));
+    if (name == null) {
+      return Villain.count("level >= ?1 and level <= ?2", min, maxLevel);
+    }
+    return Villain.listAllWhereNameLike(name).stream().filter(v -> v.level != null && v.level >= min && v.level <= maxLevel).count();
+  }
+
   @WithSpan("VillainService.persistVillain")
 	public Villain persistVillain(@SpanAttribute("arg.villain") @NotNull @Valid Villain villain) {
     Log.debugf("Persisting villain: %s", villain);
