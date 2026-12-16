@@ -23,6 +23,7 @@ public class Villain extends PanacheEntity {
 	@Size(min = 3, max = 50)
 	public String name;
 
+	@Size(max = 255)
 	public String otherName;
 
 	@NotNull
