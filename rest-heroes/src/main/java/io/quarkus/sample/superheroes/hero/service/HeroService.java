@@ -110,6 +110,12 @@ public class HeroService {
     return this.heroRepository.findWeakest();
   }
 
+  @WithSpan("HeroService.findTopHeroes")
+  public Uni<List<Hero>> findTopHeroes(@SpanAttribute("arg.limit") int limit) {
+    Log.debugf("Finding the top %d heroes", limit);
+    return this.heroRepository.findTop(limit);
+  }
+
   @WithSpan("HeroService.persistHero")
   @WithTransaction
   public Uni<Hero> persistHero(@SpanAttribute("arg.hero") @NotNull @Valid Hero hero) {
