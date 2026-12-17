@@ -72,6 +72,13 @@ public class VillainService {
     return Villain.findByIdOptional(id);
   }
 
+  @Transactional(SUPPORTS)
+  @WithSpan("VillainService.findVillainsByLevel")
+  public List<Villain> findVillainsByLevel(@SpanAttribute("arg.level") int level) {
+    Log.debugf("Finding villains by level = %d", level);
+    return Optional.ofNullable(Villain.listByLevel(level)).orElseGet(List::of);
+  }
+
 	@Transactional(SUPPORTS)
   @WithSpan("VillainService.findRandomVillain")
 	public Optional<Villain> findRandomVillain() {

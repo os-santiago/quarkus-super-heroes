@@ -33,6 +33,15 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+  public List<Villain> getVillainsByLevel(Integer level) {
+    if (level == null || level < 1) {
+      throw new WebApplicationException("level must be 1 or greater", Status.BAD_REQUEST);
+    }
+    return this.villainMapper.toApiModelList(this.service.findVillainsByLevel(level));
+  }
+
+  @Override
+  @RunOnVirtualThread
 	public Response getRandomVillain() {
 		return this.service.findRandomVillain()
 			.map(v -> {
