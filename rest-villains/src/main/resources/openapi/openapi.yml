@@ -307,6 +307,32 @@ paths:
                   $ref: '#/components/schemas/Villain'
         "400":
           description: limit is below 1 or above 50
+  /api/villains/level/{level}:
+    get:
+      tags:
+      - villains
+      summary: Returns the villains having an exact level
+      description: Returns every villain whose level equals the given level, ordered by name.
+      operationId: getVillainsByLevel
+      parameters:
+      - name: level
+        in: path
+        description: The exact level to look up; must be 1 or greater
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Gets the villains with that level (empty array when there are none)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Villain'
+        "400":
+          description: level is below 1
   /api/villains/{id}:
     get:
       tags:
