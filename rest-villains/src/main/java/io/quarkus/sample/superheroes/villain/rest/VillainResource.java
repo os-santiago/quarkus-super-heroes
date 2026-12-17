@@ -42,6 +42,18 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+  public List<Villain> searchVillainsByName(String name) {
+    if (name == null || name.isBlank()) {
+      throw new WebApplicationException("name must not be blank", Status.BAD_REQUEST);
+    }
+    var found = this.service.findAllVillainsHavingName(name).stream()
+      .sorted(java.util.Comparator.comparing((io.quarkus.sample.superheroes.villain.Villain v) -> v.name).thenComparing(v -> v.id))
+      .toList();
+    return this.villainMapper.toApiModelList(found);
+  }
+
+  @Override
+  @RunOnVirtualThread
 	public Response getRandomVillain() {
 		return this.service.findRandomVillain()
 			.map(v -> {
