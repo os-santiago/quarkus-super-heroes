@@ -357,6 +357,31 @@ paths:
                   $ref: '#/components/schemas/Villain'
         "400":
           description: name is missing or blank
+  /api/villains/by-power:
+    get:
+      tags:
+      - villains
+      summary: Lists villains having a power
+      operationId: getVillainsByPower
+      parameters:
+      - name: power
+        in: query
+        description: Text the villain powers must contain, case-insensitively; must not be blank
+        required: false
+        schema:
+          type: string
+          maxLength: 256
+      responses:
+        "200":
+          description: Gets the matching villains ordered by name then id (empty array when none match)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Villain'
+        "400":
+          description: power is missing, blank or longer than 256 characters
   /api/villains/{id}:
     get:
       tags:
