@@ -46,6 +46,9 @@ public class VillainResource implements VillainsResource {
     if (name == null || name.isBlank()) {
       throw new WebApplicationException("name must not be blank", Status.BAD_REQUEST);
     }
+    if (name.length() > 256) {
+      throw new WebApplicationException("name exceeds maximum length of 256 characters", Status.BAD_REQUEST);
+    }
     var found = this.service.findAllVillainsHavingName(name).stream()
       .sorted(java.util.Comparator.comparing((io.quarkus.sample.superheroes.villain.Villain v) -> v.name).thenComparing(v -> v.id))
       .toList();
