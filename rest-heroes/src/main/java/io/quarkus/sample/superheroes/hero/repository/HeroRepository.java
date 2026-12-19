@@ -76,6 +76,10 @@ public class HeroRepository implements PanacheRepository<Hero> {
     return count(query.toString(), params.toArray());
   }
 
+  public Uni<List<Hero>> listByLevelRange(int minLevel, int maxLevel) {
+    return list("level >= ?1 AND level <= ?2", io.quarkus.panache.common.Sort.by("level").and("id"), minLevel, maxLevel);
+  }
+
   public Uni<List<Hero>> listAllPaged(int page, int size) {
     return findAll(io.quarkus.panache.common.Sort.by("id")).page(page, size).list();
   }

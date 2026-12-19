@@ -80,6 +80,12 @@ public class HeroService {
     return this.heroRepository.countByFilters(name, minLevel, maxLevel);
   }
 
+  @WithSpan("HeroService.findHeroesInLevelRange")
+  public Uni<List<Hero>> findHeroesInLevelRange(@SpanAttribute("arg.minLevel") int minLevel, @SpanAttribute("arg.maxLevel") int maxLevel) {
+    Log.debugf("Finding heroes with level between %d and %d", minLevel, maxLevel);
+    return this.heroRepository.listByLevelRange(minLevel, maxLevel);
+  }
+
   @WithSpan("HeroService.findAllHeroesHavingName")
   public Uni<List<Hero>> findAllHeroesHavingName(@SpanAttribute("arg.name") String name) {
     Log.debugf("Finding all heroes having name = %s", (name == null) ? null : name.replaceAll("[\\r\\n]", "_"));
