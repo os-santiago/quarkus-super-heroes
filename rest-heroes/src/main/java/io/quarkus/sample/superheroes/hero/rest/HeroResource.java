@@ -73,6 +73,9 @@ public class HeroResource implements HeroesResource {
 		if (effectiveLimit < 1) {
 			throw new WebApplicationException("limit must be at least 1", Status.BAD_REQUEST);
 		}
+		if (effectiveLimit > 50) {
+			throw new WebApplicationException("limit must not be above 50", Status.BAD_REQUEST);
+		}
 		return this.heroService.findTopHeroes(effectiveLimit)
 			.replaceIfNullWith(List::of)
 			.map(this.heroMapper::toApiModelList);
