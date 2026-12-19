@@ -170,6 +170,38 @@ paths:
                 count:
                   value:
                     count: 951
+  /api/heroes/level-range:
+    get:
+      tags:
+      - heroes
+      summary: Returns the heroes whose level is within a range, sorted by level then id
+      operationId: getHeroesInLevelRange
+      parameters:
+      - name: min_level
+        in: query
+        description: The minimum level (inclusive). Must not be negative.
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: max_level
+        in: query
+        description: The maximum level (inclusive). Must not be negative nor lower than min_level.
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Gets the heroes in the level range
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hero'
+        "400":
+          description: Invalid or missing level range
   /api/heroes/stats:
     get:
       tags:

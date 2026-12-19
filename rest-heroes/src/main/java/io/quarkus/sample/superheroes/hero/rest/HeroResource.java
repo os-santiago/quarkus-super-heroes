@@ -131,6 +131,19 @@ public class HeroResource implements HeroesResource {
 	}
 
 	@Override
+	public Uni<List<Hero>> getHeroesInLevelRange(Integer minLevel, Integer maxLevel) {
+		if ((minLevel == null) || (maxLevel == null)) {
+			throw new WebApplicationException("min_level and max_level are required", Status.BAD_REQUEST);
+		}
+		if ((minLevel < 0) || (maxLevel < 0) || (maxLevel < minLevel)) {
+			throw new WebApplicationException("invalid level range", Status.BAD_REQUEST);
+		}
+		return this.heroService.findHeroesInLevelRange(minLevel, maxLevel)
+			.replaceIfNullWith(List::of)
+			.map(this.heroMapper::toApiModelList);
+	}
+
+	@Override
 	public Uni<HeroStats> getHeroesStats() {
 		return this.heroService.findAllHeroes()
 			.replaceIfNullWith(List::of)
