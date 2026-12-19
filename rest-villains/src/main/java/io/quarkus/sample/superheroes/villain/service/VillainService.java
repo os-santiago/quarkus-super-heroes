@@ -86,6 +86,12 @@ public class VillainService {
     return Optional.ofNullable(Villain.listByLevel(level)).orElseGet(List::of);
   }
 
+  @Transactional(SUPPORTS)
+  @WithSpan("VillainService.countVillainsByLevel")
+  public List<Object[]> countVillainsByLevel() {
+    return Villain.countByLevel();
+  }
+
 	@Transactional(SUPPORTS)
   @WithSpan("VillainService.findRandomVillain")
 	public Optional<Villain> findRandomVillain() {

@@ -120,6 +120,12 @@ public class Villain extends PanacheEntity {
     return find("LOWER(name) LIKE CONCAT('%', ?1, '%') ESCAPE '\\'", sort, escapedName).page(page, size).list();
   }
 
+  public static List<Object[]> countByLevel() {
+    return getEntityManager()
+      .createQuery("select v.level, count(v) from Villain v group by v.level order by v.level asc", Object[].class)
+      .getResultList();
+  }
+
   public static long countWhereNameLike(String name) {
     if (name == null) {
       return 0;
