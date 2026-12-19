@@ -54,6 +54,18 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+  public List<Villain> getVillainsByPower(String power) {
+    if (power == null || power.isBlank()) {
+      throw new WebApplicationException("power must not be blank", Status.BAD_REQUEST);
+    }
+    if (power.length() > 256) {
+      throw new WebApplicationException("power must be at most 256 characters", Status.BAD_REQUEST);
+    }
+    return this.villainMapper.toApiModelList(this.service.findVillainsByPower(power));
+  }
+
+  @Override
+  @RunOnVirtualThread
 	public Response getRandomVillain() {
 		return this.service.findRandomVillain()
 			.map(v -> {
