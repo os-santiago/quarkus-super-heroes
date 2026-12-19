@@ -188,6 +188,26 @@ paths:
                     minLevel: 2
                     maxLevel: 8
                     averageLevel: 5.5
+  /api/villains/level-counts:
+    get:
+      tags:
+      - villains
+      summary: Returns how many villains have each level, sorted by level ascending
+      operationId: getVillainLevelCounts
+      responses:
+        "200":
+          description: Gets the number of villains per level
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VillainLevelCount'
+              examples:
+                levelCounts:
+                  value:
+                  - level: 15
+                    count: 1
   /api/villains/hello:
     get:
       tags:
@@ -563,6 +583,15 @@ components:
           pattern: '^https?://[^ ]+$'
         powers:
           type: string
+    VillainLevelCount:
+      type: object
+      properties:
+        level:
+          format: int32
+          type: integer
+        count:
+          format: int64
+          type: integer
     VillainStats:
       type: object
       properties:
