@@ -87,6 +87,14 @@ public class VillainService {
   }
 
   @Transactional(SUPPORTS)
+  @WithSpan("VillainService.findVillainsInLevelRange")
+  public List<Villain> findVillainsInLevelRange(@SpanAttribute("arg.minLevel") int minLevel, @SpanAttribute("arg.maxLevel") int maxLevel) {
+    Log.debugf("Finding villains with level between %d and %d", minLevel, maxLevel);
+    return Optional.ofNullable(Villain.<Villain>list("level >= ?1 and level <= ?2", io.quarkus.panache.common.Sort.by("level").and("id"), minLevel, maxLevel))
+      .orElseGet(List::of);
+  }
+
+  @Transactional(SUPPORTS)
   @WithSpan("VillainService.countVillainsByLevel")
   public List<Object[]> countVillainsByLevel() {
     return Villain.countByLevel();

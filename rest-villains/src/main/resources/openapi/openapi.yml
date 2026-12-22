@@ -353,6 +353,39 @@ paths:
                   $ref: '#/components/schemas/Villain'
         "400":
           description: level is below 1
+  /api/villains/level-range:
+    get:
+      tags:
+      - villains
+      summary: Returns the villains within a level range
+      description: Returns every villain whose level is between min_level and max_level (both inclusive), sorted by level ascending and then id ascending.
+      operationId: getVillainsInLevelRange
+      parameters:
+      - name: min_level
+        in: query
+        description: The minimum level (inclusive). Required; must not be negative.
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: max_level
+        in: query
+        description: The maximum level (inclusive). Required; must not be negative and must not be lower than min_level.
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Gets the villains in the level range (empty array when there are none)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Villain'
+        "400":
+          description: min_level or max_level is missing or negative, or max_level is lower than min_level
   /api/villains/search:
     get:
       tags:
