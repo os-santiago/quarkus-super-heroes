@@ -33,6 +33,24 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+  public List<Villain> getVillainsInLevelRange(Integer minLevel, Integer maxLevel) {
+    if (minLevel == null) {
+      throw new WebApplicationException("min_level is required", Status.BAD_REQUEST);
+    }
+    if (maxLevel == null) {
+      throw new WebApplicationException("max_level is required", Status.BAD_REQUEST);
+    }
+    if (minLevel < 0 || maxLevel < 0) {
+      throw new WebApplicationException("min_level and max_level must not be negative", Status.BAD_REQUEST);
+    }
+    if (maxLevel < minLevel) {
+      throw new WebApplicationException("max_level must not be lower than min_level", Status.BAD_REQUEST);
+    }
+    return this.villainMapper.toApiModelList(this.service.findVillainsInLevelRange(minLevel, maxLevel));
+  }
+
+  @Override
+  @RunOnVirtualThread
   public List<Villain> getVillainsByLevel(Integer level) {
     if (level == null || level < 1) {
       throw new WebApplicationException("level must be 1 or greater", Status.BAD_REQUEST);
