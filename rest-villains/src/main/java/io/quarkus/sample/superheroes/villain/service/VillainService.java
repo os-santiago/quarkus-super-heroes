@@ -50,6 +50,18 @@ public class VillainService {
 	}
 
   @Transactional(SUPPORTS)
+  @WithSpan("VillainService.findVillainNames")
+  public List<String> findVillainNames() {
+    Log.debug("Getting all villain names");
+    return Optional.ofNullable(Villain.<Villain>listAll())
+      .orElseGet(List::of)
+      .stream()
+      .sorted(java.util.Comparator.comparing((Villain v) -> v.name, String.CASE_INSENSITIVE_ORDER).thenComparing(v -> v.id))
+      .map(v -> v.name)
+      .toList();
+  }
+
+  @Transactional(SUPPORTS)
   @WithSpan("VillainService.findAllVillainsHavingName")
   public List<Villain> findAllVillainsHavingName(@SpanAttribute("arg.name") String name) {
     Log.debugf("Finding all villains having name = %s", LogSanitizer.sanitize(name));
