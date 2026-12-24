@@ -235,6 +235,12 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+  public List<String> getVillainNames() {
+    return this.service.findVillainNames();
+  }
+
+  @Override
+  @RunOnVirtualThread
   public List<io.quarkus.sample.superheroes.villain.api.model.VillainLevelCount> getVillainLevelCounts() {
     return this.service.countVillainsByLevel().stream()
       .map(row -> {

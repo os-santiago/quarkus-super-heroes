@@ -208,6 +208,25 @@ paths:
                   value:
                   - level: 15
                     count: 1
+  /api/villains/names:
+    get:
+      tags:
+      - villains
+      summary: Returns the names of all villains, sorted case-insensitively ascending (ties broken by id)
+      operationId: getVillainNames
+      responses:
+        "200":
+          description: Gets the names of all villains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              examples:
+                names:
+                  value:
+                  - Darth Vader
   /api/villains/hello:
     get:
       tags:
