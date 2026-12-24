@@ -346,6 +346,33 @@ paths:
                   $ref: '#/components/schemas/Villain'
         "400":
           description: limit is below 1 or above 50
+  /api/villains/naughty-list:
+    get:
+      tags:
+      - villains
+      summary: Returns the holiday naughty list
+      description: Ranks the villains by level descending, then name ascending. Rank starts at 1.
+      operationId: getNaughtyList
+      parameters:
+      - name: limit
+        in: query
+        description: Maximum number of entries to return
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 25
+          default: 5
+      responses:
+        "200":
+          description: The naughty list (entries is empty when there are no villains)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NaughtyList'
+        "400":
+          description: limit is not a number, below 1 or above 25
   /api/villains/level/{level}:
     get:
       tags:
@@ -636,6 +663,28 @@ components:
           pattern: '^https?://[^ ]+$'
         powers:
           type: string
+    NaughtyList:
+      type: object
+      properties:
+        title:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/NaughtyListEntry'
+    NaughtyListEntry:
+      type: object
+      properties:
+        rank:
+          format: int32
+          type: integer
+        name:
+          type: string
+        otherName:
+          type: string
+        level:
+          format: int32
+          type: integer
     VillainLevelCount:
       type: object
       properties:

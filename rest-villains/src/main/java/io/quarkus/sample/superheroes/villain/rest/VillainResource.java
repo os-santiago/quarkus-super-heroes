@@ -139,6 +139,29 @@ public class VillainResource implements VillainsResource {
 
   @Override
   @RunOnVirtualThread
+  public io.quarkus.sample.superheroes.villain.api.model.NaughtyList getNaughtyList(Integer limit) {
+    int effectiveLimit = (limit == null) ? 5 : limit;
+    if (effectiveLimit < 1 || effectiveLimit > 25) {
+      throw new WebApplicationException("limit must be between 1 and 25", Status.BAD_REQUEST);
+    }
+    var entries = new java.util.ArrayList<io.quarkus.sample.superheroes.villain.api.model.NaughtyListEntry>();
+    int rank = 1;
+    for (var v : this.service.findNaughtyList(effectiveLimit)) {
+      var entry = new io.quarkus.sample.superheroes.villain.api.model.NaughtyListEntry();
+      entry.setRank(rank++);
+      entry.setName(v.name);
+      entry.setOtherName(v.otherName);
+      entry.setLevel(v.level);
+      entries.add(entry);
+    }
+    var result = new io.quarkus.sample.superheroes.villain.api.model.NaughtyList();
+    result.setTitle("Naughty list");
+    result.setEntries(entries);
+    return result;
+  }
+
+  @Override
+  @RunOnVirtualThread
 	public List<Villain> getAllVillains(String nameFilter, Integer page, Integer size) {
     if (page != null && page < 0) {
       throw new WebApplicationException("page must not be negative", Status.BAD_REQUEST);
