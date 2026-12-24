@@ -141,6 +141,12 @@ public class VillainService {
 	}
 
 	@Transactional(SUPPORTS)
+	@WithSpan("VillainService.findNaughtyList")
+	public List<Villain> findNaughtyList(int limit) {
+		return Villain.findNaughtyList(limit);
+	}
+
+	@Transactional(SUPPORTS)
   @WithSpan("VillainService.countAllVillains")
 	public long countAllVillains() {
     Log.debug("Counting all villains");
