@@ -86,12 +86,16 @@ public class Hero {
 	public String toString() {
 		return "Hero{" +
 			"id=" + this.id +
-			", name='" + this.name + '\'' +
-			", otherName='" + this.otherName + '\'' +
+			", name='" + sanitize(this.name) + '\'' +
+			", otherName='" + sanitize(this.otherName) + '\'' +
 			", level=" + this.level +
-			", picture='" + this.picture + '\'' +
-			", powers='" + this.powers + '\'' +
+			", picture='" + sanitize(this.picture) + '\'' +
+			", powers='" + sanitize(this.powers) + '\'' +
 			'}';
+	}
+
+	private static String sanitize(String value) {
+		return (value == null) ? null : value.replace('\r', '_').replace('\n', '_');
 	}
 
 	@Override
